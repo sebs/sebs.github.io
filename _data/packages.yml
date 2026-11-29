@@ -1,7 +1,9 @@
 # Configuration for the Packages page (/packages/) — package download statistics.
 #
 # List one Package URL (PURL — https://github.com/package-url/purl-spec) per
-# published package. `pkg:npm/...` and `pkg:pypi/...` are supported; a version,
+# published package. `pkg:npm/...`, `pkg:pypi/...` and container images on the
+# GitHub Container Registry (`pkg:docker/<owner>/<image>?repository_url=ghcr.io`)
+# are supported; a version,
 # scope, qualifiers, or subpath are all tolerated and ignored (e.g.
 # `pkg:npm/%40scope/name@1.2.3` resolves to the `@scope/name` package). PyPI
 # names are normalised per PEP 503, so `pkg:pypi/Foo_Bar` and `pkg:pypi/foo-bar`
@@ -53,8 +55,7 @@ purls:
   - pkg:npm/@maschinenlesbar.org/ckan-cli
   - pkg:npm/@maschinenlesbar.org/openka-cli
 
-  # MCP servers. Each shares its row with the -cli of the same API (see
-  # pair_servers in scripts/fetch_package_stats.py).
+  # MCP servers.
   - pkg:npm/@maschinenlesbar.org/abgeordnetenwatch-mcp
   - pkg:npm/@maschinenlesbar.org/ausbildungssuche-mcp
   - pkg:npm/@maschinenlesbar.org/autobahn-mcp
@@ -91,3 +92,73 @@ purls:
 
   # PyPI
   - pkg:pypi/ecosyste-ms-cli
+
+  # Container images on GHCR. Pull counts come from GitHub's package page;
+  # they are counted apart from the npm and PyPI downloads.
+  - pkg:docker/sebs/rewelo?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/abgeordnetenwatch-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/ausbildungssuche-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/autobahn-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/bundeshaushalt-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/bundesrat-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/bundeswahlleiterin-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/ckan-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/destatis-genesis-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/deutsche-digitale-bibliothek-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/dip-bundestag-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/dwd-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/entgeltatlas-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/fim-portal-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/fit-connect-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/fragdenstaat-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/govdata-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/hochwasserzentralen-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/jobsuche-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/ladesaeulenregister-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/lebensmittelwarnung-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/lobbyregister-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/luftqualitaet-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/marktstammdatenregister-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/mudab-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/nina-warnungen-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/oparl-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/pegel-online-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/regionalatlas-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/regionalstatistik-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/reisewarnungen-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/smard-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/strahlenschutz-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/tagesschau-cli?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/abgeordnetenwatch-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/ausbildungssuche-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/autobahn-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/bundeshaushalt-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/bundesrat-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/bundeswahlleiterin-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/ckan-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/destatis-genesis-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/deutsche-digitale-bibliothek-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/dip-bundestag-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/dwd-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/entgeltatlas-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/fim-portal-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/fit-connect-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/fragdenstaat-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/govdata-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/hochwasserzentralen-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/jobsuche-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/ladesaeulenregister-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/lebensmittelwarnung-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/lobbyregister-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/luftqualitaet-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/marktstammdatenregister-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/mudab-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/nina-warnungen-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/oparl-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/pegel-online-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/regionalatlas-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/regionalstatistik-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/reisewarnungen-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/smard-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/strahlenschutz-mcp?repository_url=ghcr.io
+  - pkg:docker/maschinenlesbar-org/tagesschau-mcp?repository_url=ghcr.io

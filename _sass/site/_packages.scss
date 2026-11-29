@@ -1,9 +1,9 @@
 // Packages -----------------------------------------------------------------
 // The /packages/ page is a catalogue of command-line tools: a release heatmap
 // and the download figures. Carbon supplies the Tiles, Data Table (expandable
-// rows, sortable headers), Tags, Search and Buttons; this file adds the
-// compositions Carbon has no component for — the heatmap and the two plot
-// readouts — always in theme tokens, never in raw colour.
+// rows, sortable headers), Tags, Search, Content Switcher and Buttons; this
+// file adds the compositions Carbon has no component for — the heatmap and the
+// two plot readouts — always in theme tokens, never in raw colour.
 @use "@carbon/styles/scss/theme";
 @use "@carbon/styles/scss/type";
 @use "@carbon/styles/scss/spacing";
@@ -84,6 +84,37 @@
   .#{$prefix}--search { max-inline-size: 24rem; }
 }
 
+// The registry filter. Carbon's switcher stretches to its container; four
+// short labels read better at their own width.
+.site-pkg-filter {
+  inline-size: auto;
+  max-inline-size: 32rem;
+
+  // Four labels share a phone's width. Carbon gives every button an equal
+  // share and full density padding, which cuts "Docker 67" to "Docker…"
+  // beside a half-empty "Top"; here each takes the width its label needs.
+  // Doubled class: Carbon's rule is `.cds--content-switcher:not(…) .…-btn`.
+  &.#{$prefix}--content-switcher .#{$prefix}--content-switcher-btn {
+    flex: 1 1 auto;
+    inline-size: auto;
+    padding-inline: spacing.$spacing-03;
+
+    @include breakpoint.breakpoint(md) {
+      padding-inline: spacing.$spacing-05;
+    }
+  }
+}
+
+.site-pkg-filter__count {
+  color: theme.$text-secondary;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: spacing.$spacing-02;
+}
+
+.#{$prefix}--content-switcher--selected .site-pkg-filter__count {
+  color: inherit;
+}
+
 .site-pkg__name {
   align-items: baseline;
   display: flex;
@@ -149,24 +180,6 @@
   // — which would otherwise set the column's minimum width and push the
   // downloads beside it off a phone screen.
   overflow-wrap: anywhere;
-}
-
-// An API's MCP server, on its command-line tool's row: one quiet line under
-// the name, with the server's own command chip.
-.site-pkg__server {
-  @include type.type-style("label-01");
-
-  align-items: baseline;
-  color: theme.$text-secondary;
-  display: flex;
-  flex-wrap: wrap;
-  gap: spacing.$spacing-03;
-  margin-block-start: spacing.$spacing-02;
-}
-
-.site-pkg__server .site-pkg__cmd,
-.site-pkg__server .site-pkg__version {
-  @include type.type-style("label-01");
 }
 
 // From md up a description takes at most two lines, so seventy rows don't each

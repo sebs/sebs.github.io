@@ -16,19 +16,20 @@ that used to live on dev.to were migrated here.
   download stats can be fetched at deploy time, the OG image rasterized, and the
   `jekyll-archives`, `jekyll-feed` and `jekyll-redirect-from` plugins run.
 - **The `/packages/` page is data-driven from a PURL config.** List package
-  URLs in `_data/packages.yml` — `pkg:npm/…` or `pkg:pypi/…` — and
+  URLs in `_data/packages.yml` — `pkg:npm/…`, `pkg:pypi/…` or
+  `pkg:docker/<owner>/<image>?repository_url=ghcr.io` — and
   `scripts/fetch_package_stats.py` resolves the download counts and release
   metadata at build time into `_data/package_stats.yml` (a build-time artifact,
   regenerated on every deploy — not committed, so the live figures never go
-  stale in git). Adding a package is one line in that file (an `<api>-mcp` package
-  shares the table row of its `<api>-cli`, see `pair_servers`); nothing downstream
-  branches on which registry it came from except for display. It is a catalogue
+  stale in git). Adding a package is one line in that file, and every package
+  and image gets a table row of its own; nothing downstream branches on which
+  registry it came from except for display. It is a catalogue
   of command-line tools rather than a download table: the same registry
   responses per package also yield the command each one installs, its keywords
   (which sort it into a domain group), real example invocations lifted from its
   README, and the publish history behind the release heatmap.
-  `assets/js/packages.js` adds the behaviour on top — table sorting and
-  filtering, copy buttons, and the chart readouts — and the page degrades to its
+  `assets/js/packages.js` adds the behaviour on top — table sorting, the
+  Top / npm / Python / Docker filter, search, copy buttons, and the chart readouts — and the page degrades to its
   static render without it.
 
   The two registries are not symmetrical. npm publishes downloads itself; PyPI
@@ -36,7 +37,12 @@ that used to live on dev.to were migrated here.
   for the BigQuery dataset) with mirror traffic excluded — counted in, mirrors
   outnumber real installs several times over. npm puts `bin` in the registry
   document; PyPI exposes entry points nowhere in its API, so the console-script
-  name is read out of the latest wheel's `entry_points.txt`.
+  name is read out of the latest wheel's `entry_points.txt`. Container images
+  are the third case: GHCR has no public pull-count API, so the total and the
+  30-day series are read from GitHub's package page, and the rest (tags,
+  platforms, size, OCI labels) from the registry with an anonymous pull token.
+  Pulls are counted apart from downloads and stay out of the 12-month chart,
+  the movers and the release heatmap.
 - **The blog is markdown in `_posts/`.** The old Hexo posts were converted to
   clean markdown (see `scripts/extract_posts.py` for how), the dev.to
   articles were exported with `scripts/export_devto.py`, images and all, and
@@ -70,7 +76,7 @@ Most content lives in `_data/`:
 | `_data/profiles.yml`  | Hero/footer links, JSON-LD `sameAs`, sponsor flag        |
 | `_data/projects.yml`  | Project cards                                             |
 | `_data/talks.yml`     | `/talks` page + homepage teaser (`featured` + `history`)  |
-| `_data/packages.yml`  | npm/PyPI PURLs for the `/packages/` stats page            |
+| `_data/packages.yml`  | npm/PyPI/GHCR PURLs for the `/packages/` stats page       |
 | `_data/topics.yml`    | The blog's topics: name, meta description and intro of each `/tags/<topic>/` page |
 | `_data/tag_redirects.yml` | Retired free-form tags → the topic their `/tags/<tag>/` URL now redirects to |
 
@@ -120,7 +126,7 @@ and the build fails. `.npmrc` sets `ignore-scripts=true`: Carbon and IBM Plex
 are pure asset packages, and the only lifecycle scripts in the tree are IBM
 telemetry postinstalls.
 
-`scripts/fetch_package_stats.py` populates the npm and PyPI download stats (runs
+`scripts/fetch_package_stats.py` populates the npm, PyPI and GHCR stats (runs
 automatically in CI; safe to run locally if you have network access).
 
 ## Working on the UI

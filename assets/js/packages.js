@@ -112,7 +112,7 @@
     });
   }
 
-  // --- Catalogue: expand, sort, filter --------------------------------------
+  // --- Catalogue: expand, sort, filter, search -------------------------------
   function initCatalogue() {
     var table = document.querySelector('[data-pkg-table]');
     if (!table) return;
@@ -124,9 +124,10 @@
         detail: row.nextElementSibling,
         order: index,
         text: row.getAttribute('data-search') || '',
+        registry: row.getAttribute('data-registry') || '',
         keys: {
           name: (row.getAttribute('data-command') || row.getAttribute('data-short') || '').toLowerCase(),
-          year: Number(row.getAttribute('data-year')) || 0
+          downloads: Number(row.getAttribute('data-downloads')) || 0
         }
       };
     });
@@ -202,7 +203,7 @@
       });
     });
 
-    // Searching.
+    // Filtering and searching.
     var toolbar = document.querySelector('[data-pkg-toolbar]');
     var search = document.querySelector('[data-pkg-search]');
     var clear = document.querySelector('[data-pkg-clear]');
@@ -216,33 +217,62 @@
     var LIMIT = 12;
     var showAll = entries.length <= LIMIT;
 
+    // The registry filter: "top" is the busiest LIMIT rows across every
+    // registry (all of them once "Show all" is pressed); a registry shows
+    // every row it has. A search runs inside whichever is selected.
+    var filterButtons = all('[data-pkg-filter] [data-filter]');
+    var filter = 'top';
+    var REGISTRY_NAMES = { npm: 'npm', pypi: 'PyPI', docker: 'Docker' };
+
+    function inFilter(entry) {
+      return filter === 'top' || entry.registry === filter;
+    }
+
     function applyFilter() {
       var query = (search.value || '').trim().toLowerCase();
       var terms = query ? query.split(/\s+/) : [];
+      var limited = filter === 'top' && !showAll && query === '';
+      var scope = 0;
       var matches = 0;
       var shown = 0;
 
       shownOrder.forEach(function (entry) {
-        var match = terms.every(function (term) {
+        var included = inFilter(entry);
+        if (included) scope += 1;
+        var match = included && terms.every(function (term) {
           return entry.text.indexOf(term) !== -1;
         });
         if (match) matches += 1;
-        var visible = match && (showAll || query !== '' || matches <= LIMIT);
+        var visible = match && (!limited || matches <= LIMIT);
         entry.row.hidden = !visible;
         entry.detail.hidden = !visible;
         if (visible) shown += 1;
       });
 
+      var where = filter === 'top' ? '' : ' on ' + (REGISTRY_NAMES[filter] || filter);
       clear.classList.toggle('cds--search-close--hidden', !query);
       empty.hidden = matches > 0;
       if (more) {
-        more.hidden = shown === matches;
+        more.hidden = !limited || shown === matches;
         if (moreButton) moreButton.textContent = 'Show all ' + entries.length + ' rows';
       }
+      var rows = function (n) { return n + (n === 1 ? ' row' : ' rows'); };
       count.textContent = query
-        ? matches + ' of ' + entries.length + ' rows match'
-        : (shown === entries.length ? entries.length + ' rows' : 'The ' + shown + ' busiest of ' + entries.length + ' rows');
+        ? matches + ' of ' + rows(scope) + where + (matches === 1 ? ' matches' : ' match')
+        : (shown === scope ? rows(scope) + where : 'The ' + shown + ' busiest of ' + rows(scope));
     }
+
+    filterButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        filter = button.getAttribute('data-filter');
+        filterButtons.forEach(function (other) {
+          var selected = other === button;
+          other.classList.toggle('cds--content-switcher--selected', selected);
+          other.setAttribute('aria-pressed', String(selected));
+        });
+        applyFilter();
+      });
+    });
 
     if (moreButton) {
       moreButton.addEventListener('click', function () {

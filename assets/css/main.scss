@@ -50,6 +50,8 @@
 @use "@carbon/styles/scss/components/data-table/expandable";
 @use "@carbon/styles/scss/components/data-table/sort";
 @use "@carbon/styles/scss/components/search";
+// The registry filter above the /packages/ table.
+@use "@carbon/styles/scss/components/content-switcher";
 @use "@carbon/styles/scss/components/structured-list";
 @use "@carbon/styles/scss/components/contained-list";
 @use "@carbon/styles/scss/components/progress-bar";

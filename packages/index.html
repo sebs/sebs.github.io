@@ -2,9 +2,10 @@
 layout: default
 title: Packages
 description: >-
-  Command-line tools for German federal open data and the developer tools
-  Sebastian Schürmann maintains on npm and PyPI — runnable examples, release
-  history and download trends, refreshed on every deploy.
+  Command-line tools, MCP servers and container images for German federal open
+  data, and the developer tools Sebastian Schürmann maintains on npm, PyPI and
+  GHCR — runnable examples, release history and download trends, refreshed on
+  every deploy.
 nav: packages
 og_type: website
 permalink: /packages/
@@ -20,11 +21,12 @@ permalink: /packages/
   <div class="cds--css-grid-column cds--col-span-100">
     <h1 class="site-page-head__title">Packages</h1>
     <p class="site-section__lead">
-      Command-line tools and MCP servers I maintain on npm and PyPI.
+      Command-line tools and MCP servers I maintain on npm and PyPI, and their
+      container images on GHCR.
       {%- if stats.generated %}
       <span class="site-helper site-page-head__meta">
         {% include icon.html name="history" %} Refreshed {{ stats.generated }}
-        &middot; npmjs.org and pypi.org
+        &middot; npmjs.org, pypi.org and ghcr.io
       </span>
       {%- endif %}
     </p>
@@ -46,10 +48,28 @@ permalink: /packages/
       <p class="site-section__lead">What shipped, when, and how often people install it.</p>
     </div>
 
+    {%- comment -%}
+      Two rows of four: what there is, then how much it is used. Tools,
+      servers and images are each counted on their own, and image pulls stand
+      apart from package downloads — a different measure over a different
+      window (GHCR keeps a total and the last 30 days, nothing in between).
+    {%- endcomment -%}
     <div class="site-panel">
       <div class="cds--tile site-stat">
         <span class="site-stat__value">{{ totals.clis }}</span>
-        <span class="site-stat__label">Command-line tools{% if totals.servers > 0 %} &middot; {{ totals.servers }} MCP servers{% endif %}</span>
+        <span class="site-stat__label">Command-line tools</span>
+      </div>
+      <div class="cds--tile site-stat">
+        <span class="site-stat__value">{{ totals.servers }}</span>
+        <span class="site-stat__label">MCP servers</span>
+      </div>
+      <div class="cds--tile site-stat">
+        <span class="site-stat__value">{{ totals.images | default: 0 }}</span>
+        <span class="site-stat__label">Container images</span>
+      </div>
+      <div class="cds--tile site-stat">
+        <span class="site-stat__value">{% include thousands.html n=totals.releases %}</span>
+        <span class="site-stat__label">Releases{% if totals.since %} since {{ totals.since }}{% endif %}</span>
       </div>
       <div class="cds--tile site-stat">
         <span class="site-stat__value">{% include thousands.html n=totals.dl_month %}</span>
@@ -60,18 +80,22 @@ permalink: /packages/
         <span class="site-stat__label">Downloads / 12 months</span>
       </div>
       <div class="cds--tile site-stat">
-        <span class="site-stat__value">{% include thousands.html n=totals.releases %}</span>
-        <span class="site-stat__label">Releases{% if totals.since %} since {{ totals.since }}{% endif %}</span>
+        <span class="site-stat__value">{% include thousands.html n=totals.pulls_month %}</span>
+        <span class="site-stat__label">Image pulls / 30 days</span>
+      </div>
+      <div class="cds--tile site-stat">
+        <span class="site-stat__value">{% include thousands.html n=totals.pulls_total %}</span>
+        <span class="site-stat__label">Image pulls in all</span>
       </div>
 {%- if chart -%}
       <div class="cds--tile site-panel__main">
         <div class="site-panel__head">
-          <span class="site-eyebrow">Weekly downloads &middot; all packages</span>
+          <span class="site-eyebrow">Weekly downloads &middot; npm and PyPI</span>
           <span class="site-panel__meta">peak {% include thousands.html n=chart.peak_week %} / wk</span>
         </div>
         <div class="site-plot" data-chart data-values="{{ chart.values | join: ',' }}" data-starts="{{ chart.starts | join: ',' }}">
           <svg class="site-chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img"
-               aria-label="Combined weekly downloads across all packages over the last 12 months, peaking at {{ chart.peak_week }} a week">
+               aria-label="Combined weekly downloads of the npm and PyPI packages over the last 12 months, peaking at {{ chart.peak_week }} a week">
             <polygon class="site-chart__area" points="{{ chart.area_points }}" />
             <polyline class="site-chart__line" points="{{ chart.line_points }}" />
           </svg>
@@ -214,12 +238,28 @@ permalink: /packages/
     <div class="site-section__head">
       <h2 class="site-section__title">Catalogue</h2>
       <p class="site-section__lead">
-        Busiest first. Search, sort, or open a row for install commands and
-        examples; an API's MCP server shares its row with the command-line tool.
+        Busiest first. Filter by registry, search, sort, or open a row for
+        install commands and examples. Every tool, server and image has a row
+        of its own.
       </p>
     </div>
 
     <div class="site-pkg-toolbar" data-pkg-toolbar hidden>
+      {%- comment -%}
+        Carbon's content switcher as a set of filter toggles (aria-pressed),
+        not tabs: there is one table, and each button narrows it. "Top" is the
+        busiest rows across every registry; the others show all of theirs.
+      {%- endcomment -%}
+      <div class="cds--content-switcher cds--content-switcher--sm site-pkg-filter" role="group" aria-label="Show packages" data-pkg-filter>
+        <button type="button" class="cds--content-switcher-btn cds--content-switcher--selected" aria-pressed="true" data-filter="top">
+          <span class="cds--content-switcher__label">Top</span>
+        </button>
+        {%- for r in totals.registries -%}
+        <button type="button" class="cds--content-switcher-btn" aria-pressed="false" data-filter="{{ r.registry }}">
+          <span class="cds--content-switcher__label">{% if r.registry == "pypi" %}Python{% else %}{{ r.label }}{% endif %} <span class="site-pkg-filter__count">{{ r.packages }}</span></span>
+        </button>
+        {%- endfor -%}
+      </div>
       <div class="cds--search cds--search--md" role="search">
         <div class="cds--search-magnifier" aria-hidden="true">
           {% include icon.html name="search" class="cds--search-magnifier-icon" %}
@@ -242,7 +282,7 @@ permalink: /packages/
           {%- unless forloop.first %}, {% endunless -%}
           {{ r.packages }} on {{ r.label }}
           {%- endfor -%}
-          , and their downloads over the last 12 months
+          , and how often each is downloaded or pulled
         </caption>
         <thead>
           <tr>
@@ -257,7 +297,7 @@ permalink: /packages/
                 </span>
               </button>
             </th>
-            <th scope="col" class="cds--table-sort__header site-pkg__dl-head" aria-sort="none" data-sort="year">
+            <th scope="col" class="cds--table-sort__header site-pkg__dl-head" aria-sort="none" data-sort="downloads">
               <button type="button" class="cds--table-sort">
                 <span class="cds--table-sort__flex">
                   <span class="cds--table-header-label">Downloads</span>
@@ -270,18 +310,21 @@ permalink: /packages/
         </thead>
         <tbody>
           {%- comment -%}
-            Ordered by the 12-month figure the column shows, so the resting
-            state matches the header the table is sorted under.
+            Ordered by the figure the column shows (`rank`: 12 months for a
+            package, pulls to date for an image), so the resting state matches
+            the header the table is sorted under.
           {%- endcomment -%}
-          {%- assign catalogue = packages | sort: "row_dl_year" | reverse -%}
+          {%- assign catalogue = packages | sort: "rank" | reverse -%}
           {%- for p in catalogue -%}
           {%- assign row_id = "pkg-" | append: forloop.index -%}
           {%- assign scope_parts = p.name | split: "/" -%}
-          {%- capture haystack -%}{{ p.name }} {{ p.command }} {{ p.description }} {{ p.keywords | join: " " }} {{ p.registry }} {{ p.registry_label }}{% if p.server %} {{ p.server.name }} {{ p.server.command }} mcp server{% endif %}{%- endcapture -%}
+          {%- assign is_image = false -%}{%- if p.registry == "docker" -%}{%- assign is_image = true -%}{%- endif -%}
+          {%- capture haystack -%}{{ p.name }} {{ p.command }} {{ p.description }} {{ p.keywords | join: " " }} {{ p.registry }} {{ p.registry_label }}{% if p.mcp_add != "" %} mcp server{% endif %}{% if is_image %} container image ghcr{% endif %}{%- endcapture -%}
           <tr class="cds--parent-row" data-parent-row data-pkg
               data-name="{{ p.name | escape }}" data-command="{{ p.command | escape }}"
               data-short="{{ scope_parts | last | escape }}"
-              data-year="{{ p.row_dl_year | default: 0 }}"
+              data-registry="{{ p.registry | escape }}"
+              data-downloads="{{ p.rank | default: 0 }}"
               data-search="{{ haystack | downcase | escape }}">
             <td class="cds--table-expand">
               {%- comment -%} Revealed by packages.js: without it there is nothing to expand. {%- endcomment -%}
@@ -299,9 +342,12 @@ permalink: /packages/
                 {%- endcomment -%}
                 {%- assign short_name = scope_parts | last -%}
                 {%- if p.command and p.command != "" and p.command != short_name -%}<code class="site-pkg__cmd">{{ p.command | escape }}</code>{%- endif -%}
+                {%- comment -%} Everything before the last path segment, dimmed: "@maschinenlesbar.org/", "ghcr.io/sebs/". {%- endcomment -%}
+                {%- assign scope = scope_parts | pop | join: "/" -%}
+                {%- if scope != "" -%}{%- assign scope = scope | append: "/" -%}{%- endif -%}
                 <a class="cds--link" href="{{ p.url | escape }}" target="_blank" rel="noopener">
-                  {%- if scope_parts.size > 1 -%}<span class="site-pkg__scope">{{ scope_parts | first | escape }}/</span>{%- endif -%}
-                  {{- scope_parts | last | escape -}}
+                  {%- if scope != "" -%}<span class="site-pkg__scope">{{ scope | escape }}</span>{%- endif -%}
+                  {{- short_name | escape -}}
                 </a>
                 {%- comment -%}
                   The registry is marked on every row, not just the odd one out:
@@ -316,36 +362,32 @@ permalink: /packages/
                 <span class="site-pkg__version site-pkg__version--error">{{ p.error | escape }}</span>
                 {%- endif -%}
               </span>
-              {%- if p.server -%}
-              <span class="site-pkg__server">
-                <span class="site-pkg__server-label">+ MCP server</span>
-                <code class="site-pkg__cmd">{{ p.server.command | escape }}</code>
-                {%- if p.server.version and p.server.version != "" -%}<span class="site-pkg__version">v{{ p.server.version | escape }}</span>{%- endif -%}
-              </span>
-              {%- endif -%}
               {%- if p.description and p.description != "" -%}
               <span class="site-pkg__desc">{{ p.description | escape }}</span>
               {%- endif -%}
             </td>
             {%- comment -%}
               One downloads column: the shape of the last {{ totals.spark_weeks }}
-              weeks next to the 12-month total it adds up to.
+              weeks next to the 12-month total it adds up to. An image has
+              no 12-month series, so it shows its pulls to date and no line.
             {%- endcomment -%}
             <td class="site-pkg__dl">
               <span class="site-pkg__dl-inner">
-                {%- assign spark = p.row_spark -%}
+                {%- assign spark = p.spark -%}
                 {%- if spark -%}
                 <svg class="site-spark" viewBox="0 0 100 24" role="img"
-                     aria-label="Weekly downloads{% if p.server %} of both packages{% endif %} over the last {{ spark.weeks }} weeks: peak {{ spark.peak }}, last week {{ spark.last }}">
+                     aria-label="Weekly downloads over the last {{ spark.weeks }} weeks: peak {{ spark.peak }}, last week {{ spark.last }}">
                   <title>Peak {{ spark.peak }} / week &middot; last week {{ spark.last }}</title>
                   <polyline class="site-spark__line" points="{{ spark.points }}" />
                   <circle class="site-spark__end" cx="{{ spark.end_x }}" cy="{{ spark.end_y }}" r="2.5" />
                 </svg>
                 {%- endif -%}
-                {%- if p.downloads_unavailable and p.row_dl_year == nil -%}
+                {%- if p.downloads_unavailable and p.rank == nil -%}
                 <span class="site-pkg__num" title="Download figures unavailable in this build">&mdash;</span>
+                {%- elsif is_image -%}
+                <span class="site-pkg__num" title="Pulls since the image was first published">{% include thousands.html n=p.rank %}<span class="site-pkg__unit">pulls</span></span>
                 {%- else -%}
-                <span class="site-pkg__num"{% if p.server %} title="Both packages"{% endif %}>{% include thousands.html n=p.row_dl_year %}<span class="site-pkg__unit">/yr</span></span>
+                <span class="site-pkg__num">{% include thousands.html n=p.rank %}<span class="site-pkg__unit">/yr</span></span>
                 {%- endif -%}
               </span>
             </td>
@@ -369,11 +411,9 @@ permalink: /packages/
                       together.
                     {%- endcomment -%}
                     <div class="site-snippet" data-copy-text="{{ install | escape }}"><code>{{ install | escape }}</code></div>
-                    {%- if p.server -%}
-                    <span class="site-eyebrow">MCP server</span>
-                    <div class="site-snippet" data-copy-text="{{ p.server.install | escape }}"><code>{{ p.server.install | escape }}</code></div>
-                    {%- capture add_server %}claude mcp add {{ p.server.command | remove: "-mcp" }} -- {{ p.server.command }}{% endcapture -%}
-                    <div class="site-snippet" data-copy-text="{{ add_server | escape }}"><code><span class="site-snippet__prompt" aria-hidden="true">$ </span>{{ add_server | escape }}</code></div>
+                    {%- if p.mcp_add and p.mcp_add != "" -%}
+                    <span class="site-eyebrow">Add to Claude Code</span>
+                    <div class="site-snippet" data-copy-text="{{ p.mcp_add | escape }}"><code><span class="site-snippet__prompt" aria-hidden="true">$ </span>{{ p.mcp_add | escape }}</code></div>
                     {%- endif -%}
                     {%- if p.examples and p.examples.size > 0 -%}
                     <span class="site-eyebrow">Try</span>
@@ -391,20 +431,29 @@ permalink: /packages/
                     {%- if p.versions and p.versions > 0 -%}
                     <dt>Releases</dt><dd>{{ p.versions }}{% if p.first_publish != "" %} since {{ p.first_publish | date: "%-d %b %Y" }}{% endif %}</dd>
                     {%- endif -%}
+                    {%- if is_image -%}
+                    <dt>Pulls</dt><dd>{%- if p.downloads_unavailable -%}Unavailable in this build{%- else -%}{% include thousands.html n=p.dl_month %} in 30 days &middot; {% include thousands.html n=p.dl_total %} in all{%- endif -%}</dd>
+                    {%- else -%}
                     <dt>Downloads</dt><dd>{%- if p.downloads_unavailable -%}Unavailable in this build{%- else -%}{% include thousands.html n=p.dl_month %} in 30 days &middot; {% include thousands.html n=p.dl_year %} in 12 months{%- endif -%}</dd>
-                    {%- if p.server -%}
-                    <dt>MCP server</dt><dd><a class="cds--link" href="{{ p.server.url | escape }}" target="_blank" rel="noopener">{{ p.server.name | escape }}</a>{% if p.server.version and p.server.version != "" %} v{{ p.server.version | escape }}{% endif %}</dd>
-                    <dt>Its downloads</dt><dd>{%- if p.server.downloads_unavailable -%}Unavailable in this build{%- else -%}{% include thousands.html n=p.server.dl_month %} in 30 days &middot; {% include thousands.html n=p.server.dl_year %} in 12 months{%- endif -%}</dd>
+                    {%- endif -%}
+                    {%- if p.package -%}
+                    <dt>Package</dt><dd><a class="cds--link" href="{{ p.package.url | escape }}" target="_blank" rel="noopener">{{ p.package.name | escape }}</a> on {{ p.package.registry_label }}</dd>
+                    {%- endif -%}
+                    {%- if p.image -%}
+                    <dt>Image</dt><dd><a class="cds--link" href="{{ p.image.url | escape }}" target="_blank" rel="noopener">{{ p.image.name | escape }}</a></dd>
                     {%- endif -%}
                     {%- if p.license and p.license != "" -%}<dt>License</dt><dd>{{ p.license | escape }}</dd>{%- endif -%}
-                    {%- comment -%} `runtime_label` is Node on npm, Python on PyPI. {%- endcomment -%}
+                    {%- comment -%} `runtime_label` is Node on npm, Python on PyPI, Platforms for an image. {%- endcomment -%}
                     {%- if p.runtime and p.runtime != "" -%}<dt>{{ p.runtime_label }}</dt><dd>{{ p.runtime | escape }}</dd>{%- endif -%}
-                    {%- if p.size_kb -%}
+                    {%- if p.size_kb and is_image -%}
+                    {%- assign size_mb = p.size_kb | divided_by: 1024.0 | round: 1 -%}
+                    <dt>Size</dt><dd>{{ size_mb }}&nbsp;MB compressed</dd>
+                    {%- elsif p.size_kb -%}
                     <dt>Size</dt><dd>{% include thousands.html n=p.size_kb %}&nbsp;kB{% if p.registry == "npm" %} unpacked{% endif %} &middot; {{ p.deps }} dependenc{% if p.deps == 1 %}y{% else %}ies{% endif %}</dd>
                     {%- endif -%}
                     <dt>Links</dt>
                     <dd class="site-pkg-detail__links">
-                      <a class="cds--link" href="{{ p.url | escape }}" target="_blank" rel="noopener">{{ p.registry_label | escape }}</a>
+                      <a class="cds--link" href="{{ p.url | escape }}" target="_blank" rel="noopener">{% if is_image %}GitHub Packages{% else %}{{ p.registry_label | escape }}{% endif %}</a>
                       {%- if p.repo_url and p.repo_url != "" -%}<a class="cds--link" href="{{ p.repo_url | escape }}" target="_blank" rel="noopener">Repository</a>{%- endif -%}
                       {%- if p.homepage and p.homepage != "" and p.homepage != p.repo_url -%}<a class="cds--link" href="{{ p.homepage | escape }}" target="_blank" rel="noopener">Homepage</a>{%- endif -%}
                     </dd>
@@ -420,7 +469,7 @@ permalink: /packages/
     <div class="site-pkg-more" data-pkg-more hidden>
       <button type="button" class="cds--btn cds--btn--tertiary cds--btn--sm" data-pkg-more-button></button>
     </div>
-    <p class="site-empty" data-pkg-empty hidden>No package matches that search.</p>
+    <p class="site-empty" data-pkg-empty hidden>Nothing here matches that search.</p>
 
     {%- comment -%}
       The install line is spelled out here too: opening a row needs JavaScript,
@@ -429,13 +478,17 @@ permalink: /packages/
     <p class="site-helper site-mt-07">
       The npm tools install with <code>npm i -g &lt;package&gt;</code> or run
       straight from <code>npx</code>; the PyPI ones install with
-      <code>pipx install &lt;package&gt;</code> or run from <code>uvx</code>.
-      Open a row for that package's own install line and examples. The downloads
-      column is the last 12 months, drawn as the last {{ totals.spark_weeks }}
-      weeks beside it; on a row with an MCP server it counts both packages. Figures come from the public npm downloads API and from
-      pypistats.org &mdash; PyPI publishes no counts of its own &mdash; up to
-      the last complete day, with PyPI mirror traffic excluded. Recently
-      published packages may show no counts until a full period is aggregated.
+      <code>pipx install &lt;package&gt;</code> or run from <code>uvx</code>;
+      the images pull with <code>docker pull ghcr.io/&lt;image&gt;</code>.
+      Open a row for its own install line and examples. For a package the
+      downloads column is the last 12 months, drawn as the last
+      {{ totals.spark_weeks }} weeks beside it; for an image it is every pull
+      since it was first published. Package figures come from the public npm
+      downloads API and from pypistats.org &mdash; PyPI publishes no counts of
+      its own &mdash; up to the last complete day, with PyPI mirror traffic
+      excluded. Image pulls come from GitHub's package pages, which keep a total
+      and the last 30 days. Recently published packages may show no counts
+      until a full period is aggregated.
     </p>
   </div>
 </section>
@@ -454,7 +507,7 @@ permalink: /packages/
 <section class="cds--css-grid site-pb-10">
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-6 cds--lg:col-span-8">
     <p class="site-empty">
-      Package statistics load at deploy time from the npm and PyPI registries.
+      Package statistics load at deploy time from the npm, PyPI and GHCR registries.
       Meanwhile, browse everything at
       <a class="cds--link cds--link--inline" href="https://www.npmjs.com/~sebs" target="_blank" rel="noopener">npmjs.com/~sebs</a>.
     </p>

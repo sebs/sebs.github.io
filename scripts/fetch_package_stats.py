@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fetch download statistics for the packages listed in _data/packages.yml.
 
-Input : _data/packages.yml — a `purls:` list of Package URLs (pkg:npm/... or
-        pkg:pypi/...).
+Input : _data/packages.yml — a `purls:` list of Package URLs (pkg:npm/...,
+        pkg:pypi/... or pkg:docker/...?repository_url=ghcr.io).
 Output: _data/package_stats.yml — JSON (a valid subset of YAML), so Jekyll
         parses it as a data file. This is a build-time artifact: it is
         regenerated on every deploy and is NOT committed to the repo (it is
@@ -13,11 +13,20 @@ nothing and the /packages/ page falls back to its empty state; a single package
 that errors is recorded with an `error` field rather than aborting the run. Only
 the stdlib is used (no PyYAML / requests), so it runs anywhere Python 3 does.
 
-Two registries, one record shape. Everything downstream — the combined chart,
-the sparklines, the movers board, the release heatmap, the catalogue table —
-reads the same fields regardless of where a package came from, so `collect`
-normalises both registries into one dict and nothing after it branches on
-`registry` except for display.
+Two package registries, one record shape. Everything downstream — the combined
+chart, the sparklines, the movers board, the release heatmap, the catalogue
+table — reads the same fields regardless of where a package came from, so
+`collect` normalises both registries into one dict and nothing after it
+branches on `registry` except for display.
+
+Container images are the exception, and are kept apart on purpose. GHCR
+publishes an all-time pull count and only the last 30 days of daily pulls, so
+an image has no 12-month series to put in the combined chart, the sparklines
+or the movers; and its tags are the same releases its npm package already
+counts, so they stay out of the heatmap. `collect_image` fills the same record
+shape (with `dl_total` and no `dl_year`), the catalogue gives every image a row
+of its own, and the totals count images and pulls separately from packages and
+downloads.
 
 Data sources (no auth required):
   npm
@@ -33,6 +42,16 @@ Data sources (no auth required):
         outnumbers the real figure several times over.
   - https://pypi.org/pypi/<pkg>/json                           metadata
   - the latest wheel's `entry_points.txt`                      console scripts
+  GHCR (ghcr.io)
+  - https://ghcr.io/token, then /v2/<image>/tags/list, the `latest` manifest
+        and its config blob                                    tags, platforms,
+        size and the image's OCI labels (anonymous pull token)
+  - https://github.com/orgs/<owner>/packages/container/package/<image>
+        GitHub's public package page — the only place pull counts are
+        published (the REST API needs a token and has no counts). Its "Total
+        downloads" figure and its 30-day bar chart are read out of the HTML;
+        if GitHub changes that markup the figures read as unavailable and the
+        build warns, as for a failed download request.
 
 The metadata document is far richer than the download counts, and nearly every
 extra field below comes out of that *same* response. The /packages/ page is a
@@ -73,7 +92,7 @@ MAX_BACKOFF = 30
 # Minimum gap between two api.npmjs.org download requests. Back to back, the
 # ~20th package in a run trips the rate limit; spaced out, none does.
 NPM_DOWNLOADS_INTERVAL = 1.0
-_last_npm_download = 0.0
+_last_request = {}
 
 # Registries we know how to resolve. `label` is what the page prints; `runtime`
 # labels the interpreter constraint each ecosystem records (npm `engines.node`,
@@ -81,7 +100,30 @@ _last_npm_download = 0.0
 REGISTRIES = {
     "npm": {"label": "npm", "runtime": "Node"},
     "pypi": {"label": "PyPI", "runtime": "Python"},
+    "docker": {"label": "Docker", "runtime": "Platforms"},
 }
+
+# The one container registry resolved: the only one these images are on, and
+# the only one whose pull counts are public. A `pkg:docker` PURL names it with
+# the `repository_url` qualifier; without one a docker PURL means Docker Hub.
+GHCR = "ghcr.io"
+
+# Minimum gap between two github.com package-page requests: they are HTML
+# pages, not an API, and a burst of ~70 of them invites a 429.
+GITHUB_PAGE_INTERVAL = 1.0
+
+# Manifest types asked for on `latest`: a multi-platform index, or a single
+# image manifest when only one platform was pushed.
+OCI_ACCEPT = ", ".join((
+    "application/vnd.oci.image.index.v1+json",
+    "application/vnd.docker.distribution.manifest.list.v2+json",
+    "application/vnd.oci.image.manifest.v1+json",
+    "application/vnd.docker.distribution.manifest.v2+json",
+))
+
+# A tag that names a release (0.10.0, v1.2, 1.0.0-rc.1), as opposed to
+# `latest`, a branch or a commit tag.
+VERSION_TAG = re.compile(r"v?\d+(\.\d+)+([-+][\w.]+)?$")
 
 # Ceiling on the wheel we download for its entry points. A pure-Python CLI wheel
 # is tens of kilobytes; anything past this is shipping compiled artefacts and is
@@ -132,18 +174,32 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
-def _get_json(url):
-    """GET + parse JSON, retrying on 429/5xx with backoff (honours Retry-After).
+def _pace(key, interval):
+    """Sleep until `interval` seconds have passed since the last `key` request."""
+    wait = _last_request.get(key, 0.0) + interval - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last_request[key] = time.monotonic()
+
+
+def _get_json(url, headers=None):
+    """GET + parse JSON; see `_fetch`."""
+    return json.loads(_fetch(url, headers)[1])
+
+
+def _fetch(url, headers=None):
+    """GET, retrying on 429/5xx with backoff (honours Retry-After). Returns the
+    URL the response came from (after redirects) and the body.
 
     api.npmjs.org rate-limits bursty traffic with HTTP 429. With one download
     request per package this is rarely hit, but a retry keeps a transient 429
     from zeroing out a package's numbers for the whole build.
     """
     for attempt in range(RETRIES):
-        req = urllib.request.Request(url, headers=UA)
+        req = urllib.request.Request(url, headers={**UA, **(headers or {})})
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-                return json.load(resp)
+                return resp.geturl(), resp.read()
         except urllib.error.HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt == RETRIES - 1:
                 raise
@@ -185,6 +241,9 @@ def parse_purl(purl):
     Returns None for anything that is not a PURL of a registry in REGISTRIES.
     PyPI names are normalised per PEP 503 (lowercase, runs of `-_.` collapsed to
     a single `-`), which is the form both pypi.org and pypistats.org index under.
+    A docker PURL resolves only with `repository_url=ghcr.io`
+    (`pkg:docker/owner/image?repository_url=ghcr.io`), to the image reference
+    `ghcr.io/owner/image`.
     """
     purl = purl.strip()
     if not purl.startswith("pkg:"):
@@ -194,8 +253,15 @@ def parse_purl(purl):
     kind = kind.lower()
     if kind not in REGISTRIES or not rest:
         return None
-    rest = rest.split("?", 1)[0].split("#", 1)[0]   # drop qualifiers / subpath
+    rest = rest.split("#", 1)[0]                    # drop the subpath
+    rest, _, quals = rest.partition("?")
     rest = urllib.parse.unquote(rest)               # %40 -> @, %2f -> /
+    if kind == "docker":
+        registry = (urllib.parse.parse_qs(quals).get("repository_url") or [""])[0]
+        if re.sub(r"^https?://", "", registry).strip("/").lower() != GHCR:
+            return None
+        rest = rest.split("@", 1)[0].lower()        # drop @version / @digest
+        return (kind, f"{GHCR}/{rest}") if rest.count("/") == 1 else None
     if kind == "npm":
         if rest.startswith("@"):                    # scoped: keep the first @
             at = rest.find("@", 1)
@@ -264,13 +330,9 @@ def npm_daily_series(pkg):
     `last-year` even though its downloads are already visible via an explicit
     range (and on npmjs.com), zeroing out every dl_* figure for that package.
     """
-    global _last_npm_download
     end = date.today()
     start = end - timedelta(days=365)
-    wait = _last_npm_download + NPM_DOWNLOADS_INTERVAL - time.monotonic()
-    if wait > 0:
-        time.sleep(wait)
-    _last_npm_download = time.monotonic()
+    _pace("npm-downloads", NPM_DOWNLOADS_INTERVAL)
     try:
         data = _get_json(f"https://api.npmjs.org/downloads/range/{start}:{end}/{_api_name(pkg)}")
         days = data.get("downloads") or []
@@ -426,53 +488,30 @@ def movers(packages, n=3):
     return {"up": [slim(p) for p in up[:n]], "down": [slim(p) for p in down[:n]]}
 
 
-# An API's MCP server and its command-line tool are published from one
-# repository under these suffixes and released together; see `pair_servers`.
-TOOL_SUFFIX, SERVER_SUFFIX = "-cli", "-mcp"
-
-# The fields of a server kept on its tool's row, for the row's detail panel.
-SERVER_FIELDS = ("name", "command", "version", "install", "url", "dl_month", "dl_year",
-                 "downloads_unavailable", "first_publish", "last_publish", "versions")
+# An API's MCP server is published as `<api>-mcp`, beside its `<api>-cli`.
+SERVER_SUFFIX = "-mcp"
 
 
 def is_server(p):
-    return p["name"].endswith(SERVER_SUFFIX) and bool(p.get("bin"))
+    """An MCP server package (an image of one is not a package; see `is_image`)."""
+    return p["name"].endswith(SERVER_SUFFIX) and bool(p.get("bin")) and not is_image(p)
 
 
-def pair_servers(packages, days):
-    """The catalogue's rows: each MCP server folded into the row of the
-    command-line tool it ships with.
+def is_image(p):
+    return p["registry"] == "docker"
 
-    Listed apart, the maschinenlesbar.org packages would double the catalogue
-    with rows that differ in one suffix. Folded, a row is the API: its downloads
-    and sparkline count both packages, and its detail panel lists each with its
-    own install line and figures. A server without its tool (or whose tool or
-    own fetch failed) keeps a row of its own. Every other figure on the page
-    (totals, chart, movers, heatmap) still counts each package on its own."""
-    by_name = {(p["registry"], p["name"]): p for p in packages}
-    rows = []
-    for p in packages:
-        tool = None
-        if is_server(p) and not p.get("error"):
-            tool = by_name.get((p["registry"], p["name"][:-len(SERVER_SUFFIX)] + TOOL_SUFFIX))
-        if tool is None or tool.get("error"):
-            rows.append(p)
-            continue
-        tool["server"] = {k: p.get(k) for k in SERVER_FIELDS}
-        tool["_server_daily"] = p.get("_daily") or {}
-    for row in rows:
-        own = row.get("_daily") or {}
-        extra = row.pop("_server_daily", None)
-        if extra is None:
-            row["row_dl_year"], row["row_spark"] = row.get("dl_year"), row.get("spark")
-            continue
-        both = dict(own)
-        for day, count in extra.items():
-            both[day] = both.get(day, 0) + count
-        years = [x for x in (row.get("dl_year"), row["server"].get("dl_year")) if x is not None]
-        row["row_dl_year"] = sum(years) if years else None
-        row["row_spark"] = sparkline(both, days) if both else None
-    return rows
+
+def mcp_add_command(p):
+    """The line that registers an MCP server with Claude Code, or "".
+
+    The server's name in Claude is the API's: `dwd-mcp` registers as `dwd`.
+    """
+    if is_server(p):
+        return f"claude mcp add {p['command'].removesuffix(SERVER_SUFFIX)} -- {p['command']}"
+    if is_image(p) and p["name"].endswith(SERVER_SUFFIX):
+        api = short_name(p["name"]).removesuffix(SERVER_SUFFIX)
+        return f"claude mcp add {api} -- docker run -i --rm {p['name']}:latest"
+    return ""
 
 
 def short_name(pkg):
@@ -661,13 +700,34 @@ def readme_examples(readme, pkg, bins, registry):
     return (with_args + bare)[:MAX_EXAMPLES]
 
 
+def image_runs(readme):
+    """Single-line `docker run` commands from the README's shell blocks.
+
+    An image has no README of its own on the registry; the npm package it is
+    built from documents how to run it. Each image takes the lines that name it
+    (see `main`), under the same rules as `readme_examples`: no continued
+    lines, no `<placeholder>`s, nothing over MAX_EXAMPLE_LEN.
+    """
+    runs = []
+    for lang, lines in _fenced_blocks(readme):
+        if lang not in SHELL_LANGS:
+            continue
+        for line in lines:
+            cmd = _strip_comment(re.sub(r"^\s*\$\s+", "", line)).strip()
+            if (cmd.startswith("docker run ") and not cmd.endswith("\\")
+                    and len(cmd) <= MAX_EXAMPLE_LEN and not re.search(r"<[A-Za-z][\w-]*>", cmd)):
+                runs.append(cmd)
+    return runs
+
+
 def _blank_metadata():
     """The metadata fields every record carries, whatever its registry.
 
     `runtime` holds the interpreter constraint the ecosystem records (npm's
     `engines.node`, PyPI's `requires_python`); REGISTRIES says what to call it.
     `_releases` — every (date, version) publish event — feeds the release
-    heatmap and is dropped before the file is written.
+    heatmap and `_image_runs` the examples of the package's container image;
+    both are dropped before the file is written.
     """
     return {
         "description": "", "version": "", "license": "",
@@ -675,7 +735,7 @@ def _blank_metadata():
         "repo_url": "", "homepage": "",
         "bin": [], "keywords": [], "examples": [],
         "size_kb": None, "runtime": "", "deps": 0,
-        "_releases": [],
+        "_releases": [], "_image_runs": [],
     }
 
 
@@ -701,6 +761,7 @@ def npm_metadata(pkg):
     out["keywords"] = [k for k in keywords if k.lower() not in skip][:MAX_KEYWORDS]
     readme = doc.get("readme") or manifest.get("readme") or ""
     out["examples"] = readme_examples(readme, pkg, out["bin"], "npm")
+    out["_image_runs"] = image_runs(readme)
 
     size = (manifest.get("dist") or {}).get("unpackedSize")
     if isinstance(size, (int, float)) and size > 0:
@@ -825,6 +886,7 @@ def pypi_metadata(pkg):
     skip = FAMILY_KEYWORDS | {b.lower() for b in out["bin"]}
     out["keywords"] = [k for k in keywords if k.lower() not in skip][:MAX_KEYWORDS]
     out["examples"] = readme_examples(info.get("description") or "", pkg, out["bin"], "pypi")
+    out["_image_runs"] = image_runs(info.get("description") or "")
 
     # The wheel is what almost everyone installs; fall back to the sdist so a
     # wheel-less package still reports a size.
@@ -860,6 +922,143 @@ def pypi_metadata(pkg):
     return out
 
 
+def _version_key(tag):
+    return tuple(int(n) for n in re.findall(r"\d+", tag))
+
+
+def _platform(desc):
+    """`linux/arm64/v8` from a manifest's or config's os/architecture/variant."""
+    parts = [desc.get("os"), desc.get("architecture"), desc.get("variant")]
+    return "/".join(x for x in parts if x)
+
+
+def ghcr_metadata(image):
+    """What the registry itself says about an image: its release tags, the
+    platforms `latest` is built for, its compressed size and its OCI labels
+    (description, licence, source, version, creation time).
+
+    Each step that fails leaves its fields blank rather than discarding the
+    ones already read; an image that answers nothing is caught in
+    `collect_image`.
+    """
+    out = _blank_metadata()
+    repo = image.split("/", 1)[1]
+    base = f"https://{GHCR}/v2/{repo}"
+    try:
+        token = _get_json(f"https://{GHCR}/token?scope=repository:{repo}:pull").get("token") or ""
+        auth = {"Authorization": f"Bearer {token}"}
+        tags = _get_json(f"{base}/tags/list", auth).get("tags") or []
+    except Exception:  # noqa: BLE001
+        return out
+    releases = sorted((t for t in tags if VERSION_TAG.match(t)), key=_version_key)
+    out["versions"] = len(releases)
+    out["version"] = releases[-1].lstrip("v") if releases else ""
+
+    try:
+        manifest = _get_json(f"{base}/manifests/latest", {**auth, "Accept": OCI_ACCEPT})
+        # A multi-platform index lists one manifest per platform, plus
+        # attestation manifests whose platform is unknown/unknown.
+        builds = [m for m in manifest.get("manifests") or []
+                  if (m.get("platform") or {}).get("os") not in (None, "unknown")]
+        if builds:
+            out["runtime"] = ", ".join(_platform(m["platform"]) for m in builds)
+            manifest = _get_json(f"{base}/manifests/{builds[0]['digest']}",
+                                 {**auth, "Accept": builds[0].get("mediaType") or OCI_ACCEPT})
+        size = sum(layer.get("size") or 0 for layer in manifest.get("layers") or [])
+        if size:
+            out["size_kb"] = round(size / 1024)
+        config = _get_json(f"{base}/blobs/{manifest['config']['digest']}", auth)
+    except Exception:  # noqa: BLE001
+        return out
+
+    out["runtime"] = out["runtime"] or _platform(config)
+    labels = (config.get("config") or {}).get("Labels") or {}
+    out["description"] = (labels.get("org.opencontainers.image.description") or "").strip()
+    out["license"] = (labels.get("org.opencontainers.image.licenses") or "").strip()
+    out["repo_url"] = safe_url(labels.get("org.opencontainers.image.source"))
+    out["homepage"] = safe_url(labels.get("org.opencontainers.image.url"))
+    out["version"] = (labels.get("org.opencontainers.image.version") or "").strip() or out["version"]
+    out["last_publish"] = iso_day(labels.get("org.opencontainers.image.created") or config.get("created"))
+    return out
+
+
+def ghcr_page_url(image):
+    """GitHub's package page for an image. The `orgs/` form redirects to the
+    canonical page for a user's package too, so one form covers both."""
+    _, owner, name = image.split("/")
+    return f"https://github.com/orgs/{owner}/packages/container/package/{name}"
+
+
+def ghcr_pulls(image):
+    """Pull counts from GitHub's package page, or None if it does not give them.
+
+    Returns the page's canonical URL, the "Total downloads" figure, and the
+    30-day bar chart beside it as a {date: count} series. Each bar is a
+    `<rect data-date=… data-merge-count=…>`; the date is the day, the merge
+    count that day's pulls.
+    """
+    _pace("github-page", GITHUB_PAGE_INTERVAL)
+    try:
+        url, body = _fetch(ghcr_page_url(image))
+    except Exception as exc:  # noqa: BLE001
+        print(f"  pulls unavailable: {exc}", file=sys.stderr)
+        return None
+    page = body.decode("utf-8", "replace")
+    total = re.search(r'Total downloads\s*</span>\s*<h3 title="(\d+)"', page)
+    if not total:
+        print("  pulls unavailable: no total on the package page", file=sys.stderr)
+        return None
+    daily = {}
+    chart = page.find("Downloads for the last 30 days")
+    if chart != -1:
+        for rect in re.findall(r"<rect\b[^>]*>", page[chart:page.find("</svg>", chart)]):
+            day = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', rect)
+            count = re.search(r'data-merge-count="(\d+)"', rect)
+            if day and count:
+                daily[day.group(1)] = int(count.group(1))
+    published = re.search(r'Last published\s*</span>\s*<h3 title="([^"]+)"', page)
+    return {
+        "url": safe_url(url) or ghcr_page_url(image),
+        "total": int(total.group(1)),
+        "daily": daily,
+        "last_publish": iso_day(published.group(1) if published else ""),
+    }
+
+
+def collect_image(image):
+    """One container image, in the record shape `collect` builds for a package.
+
+    `dl_total` is the image's all-time pull count and `dl_month` its last 30
+    days; there is no `dl_year` and no `_daily`, so an image stays out of the
+    12-month chart, the sparklines and the movers (see the module docstring).
+    """
+    meta = ghcr_metadata(image)
+    pulls = ghcr_pulls(image)
+    daily = pulls["daily"] if pulls else {}
+    rec = {
+        "name": image,
+        "registry": "docker",
+        "registry_label": REGISTRIES["docker"]["label"],
+        "runtime_label": REGISTRIES["docker"]["runtime"],
+        "url": pulls["url"] if pulls else ghcr_page_url(image),
+        "dl_day": _tail_sum(daily, 1),
+        "dl_week": _tail_sum(daily, 7),
+        "dl_month": _tail_sum(daily, 30) if daily else None,
+        "dl_year": None,
+        "dl_total": pulls["total"] if pulls else None,
+        "downloads_unavailable": pulls is None,
+        "error": None,
+        **meta,
+    }
+    if not rec["last_publish"] and pulls:
+        rec["last_publish"] = pulls["last_publish"]
+    rec["command"] = ""
+    rec["install"] = install_command("docker", image, [])
+    if pulls is None and not rec["versions"]:
+        rec["error"] = f"not found on {GHCR}"
+    return rec
+
+
 FETCHERS = {
     "npm": (npm_metadata, npm_daily_series,
             lambda pkg: f"https://www.npmjs.com/package/{pkg}"),
@@ -869,7 +1068,7 @@ FETCHERS = {
 
 
 def package_url(registry, pkg):
-    return FETCHERS[registry][2](pkg)
+    return ghcr_page_url(pkg) if registry == "docker" else FETCHERS[registry][2](pkg)
 
 
 def install_command(registry, pkg, bins):
@@ -878,8 +1077,11 @@ def install_command(registry, pkg, bins):
     A package that installs commands is a tool, and wants the tool installer of
     its ecosystem — one that puts the command on `PATH` in its own environment
     (`npm i -g`, `pipx install`). A package without commands is a library and
-    gets the plain installer, which is what you would add to a project.
+    gets the plain installer, which is what you would add to a project. An
+    image is pulled.
     """
+    if registry == "docker":
+        return f"docker pull {pkg}:latest"
     if registry == "pypi":
         return f"pipx install {pkg}" if bins else f"pip install {pkg}"
     return f"npm i -g {pkg}" if bins else f"npm i {pkg}"
@@ -927,7 +1129,7 @@ def main():
     for registry, pkg in targets:
         print(f"fetching {registry}:{pkg} ...", file=sys.stderr)
         try:
-            rec = collect(registry, pkg)
+            rec = collect_image(pkg) if registry == "docker" else collect(registry, pkg)
         except Exception as exc:  # noqa: BLE001
             print(f"  failed: {exc}", file=sys.stderr)
             rec = {"name": pkg, "registry": registry,
@@ -945,8 +1147,13 @@ def main():
               "(the /packages/ page will show its empty state)", file=sys.stderr)
         return 0
 
-    def s(key):
-        return sum(p.get(key) or 0 for p in packages)
+    # Packages and images are counted apart: an image's pulls are a different
+    # measure from a package's downloads, over a different window.
+    pkgs = [p for p in packages if not is_image(p)]
+    images = [p for p in packages if is_image(p)]
+
+    def s(key, records=pkgs):
+        return sum(p.get(key) or 0 for p in records)
 
     # One calendar for every series, across both registries: the union of all
     # packages' days, with the partial tail cut off once — so the combined
@@ -955,7 +1162,7 @@ def main():
     # quiet package.) It also fills in the days pypistats omits: a PyPI package
     # is read through this calendar, so its gaps become the zeroes they are.
     agg = {}
-    for p in packages:
+    for p in pkgs:
         for day, count in (p.get("_daily") or {}).items():
             agg[day] = agg.get(day, 0) + count
     days = _trim_incomplete_tail(sorted(agg), agg)
@@ -964,21 +1171,42 @@ def main():
         daily = p.get("_daily") or {}
         p["spark"] = sparkline(daily, days) if daily else None
         p["trend"] = trend(daily, days)
+        p["mcp_add"] = mcp_add_command(p)
+        # The figure the row shows and sorts by: a package's 12 months, an
+        # image's pulls to date.
+        p["rank"] = p.get("dl_total") if is_image(p) else p.get("dl_year")
 
-    # One flat catalogue, busiest first — the same 12-month figure the table
-    # shows, so its resting order matches the column it is sorted under.
-    packages.sort(key=lambda p: (-(p.get("dl_year") or 0), p["name"]))
-    rows = pair_servers(packages, days)
-    rows.sort(key=lambda p: (-(p.get("row_dl_year") or 0), p["name"]))
+    # An image and the package it is built from link to each other. The image
+    # borrows what its labels leave out (rewelo's carry no description), and
+    # takes its examples from the `docker run` lines in the package's README.
+    by_short = {short_name(p["name"]): p for p in pkgs if not p.get("error")}
+    runs = list(dict.fromkeys(r for p in pkgs for r in p.get("_image_runs") or []))
+    for image in images:
+        package = by_short.get(short_name(image["name"]))
+        if package:
+            for key in ("description", "license", "repo_url", "homepage", "keywords"):
+                image[key] = image.get(key) or package.get(key)
+            image["package"] = {"name": package["name"], "url": package["url"],
+                                "registry_label": package["registry_label"]}
+            package["image"] = {"name": image["name"], "url": image["url"]}
+        named = re.compile(re.escape(image["name"]) + r"(?=[:@\s]|$)")
+        image["examples"] = [r for r in runs if named.search(r)][:MAX_EXAMPLES]
 
-    first_years = [int(p["first_publish"][:4]) for p in packages if p.get("first_publish")]
+    # One flat catalogue, busiest first — the same figure the table shows, so
+    # its resting order matches the column it is sorted under. Every package
+    # and every image is a row of its own.
+    packages.sort(key=lambda p: (-(p.get("rank") or 0), p["name"]))
+
+    first_years = [int(p["first_publish"][:4]) for p in pkgs if p.get("first_publish")]
     live = [p for p in packages if not p.get("error")]
+    live_images = [p for p in live if is_image(p)]
     per_registry = Counter(p["registry"] for p in live)
     totals = {
-        "packages": len(live),
+        "packages": len(live) - len(live_images),
         "clis": len([p for p in live if p.get("bin") and not is_server(p)]),
         "servers": len([p for p in live if is_server(p)]),
-        "rows": len(rows),
+        "images": len(live_images),
+        "rows": len(packages),
         # Ordered as REGISTRIES declares them, so the page's "n on npm, m on
         # PyPI" line does not reshuffle when a package is added.
         "registries": [{"registry": r, "label": REGISTRIES[r]["label"], "packages": per_registry[r]}
@@ -987,6 +1215,10 @@ def main():
         "dl_week": s("dl_week"),
         "dl_month": s("dl_month"),
         "dl_year": s("dl_year"),
+        "pulls_month": s("dl_month", images),
+        "pulls_total": s("dl_total", images),
+        # An image's tags are its package's releases again; counting them
+        # would double the figure.
         "releases": s("versions"),
         "since": min(first_years) if first_years else None,
         # Both are page copy ("Last 26 weeks", "at least 40 downloads"), so the
@@ -994,12 +1226,13 @@ def main():
         "spark_weeks": SPARK_WEEKS,
         "mover_floor": MOVER_FLOOR,
     }
-    heatmap = release_heatmap(packages, date.today())
-    board = movers(packages)
+    heatmap = release_heatmap(pkgs, date.today())
+    board = movers(pkgs)
 
     for p in packages:
         p.pop("_daily", None)      # keep the output file small
         p.pop("_releases", None)
+        p.pop("_image_runs", None)
 
     payload = {
         "generated": date.today().isoformat(),
@@ -1007,7 +1240,7 @@ def main():
         "chart": chart,
         "movers": board,
         "heatmap": heatmap,
-        "packages": rows,
+        "packages": packages,
     }
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, ensure_ascii=False, indent=2)
