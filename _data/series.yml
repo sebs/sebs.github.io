@@ -1,0 +1,18 @@
+# Blog series. A post joins one with `series: <slug>` in its front matter; the
+# parts are numbered by date, oldest first (see _includes/series.html). Each
+# series has an overview page at /series/<slug>/ (series/<slug>.html).
+#
+#   name         shown on every part and as the overview page title
+#   description  the overview page's meta description (≤ 160 characters)
+#   intro        the paragraph under the overview page's title
+
+software-factory:
+  name: Running a software factory
+  description: >-
+    Notes from running maschinenlesbar.org, a small agent-driven software
+    factory that builds CLIs for the open APIs of the German public sector.
+  intro: >-
+    maschinenlesbar.org is a small software factory: agents build and maintain
+    CLIs for the open APIs of the German public sector, with no review and
+    commits straight to main. What it is, what the last people who built
+    software factories learned, and how this one keeps its own rules.

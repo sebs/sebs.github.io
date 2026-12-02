@@ -1,0 +1,42 @@
+{%- comment -%}
+  A post's place in its series (`series:` front matter, _data/series.yml).
+  Parts are numbered by date, oldest first.
+
+  Usage: {% include series.html %}             one line in the post head
+         {% include series.html list=true %}   all parts, for the post foot
+{%- endcomment -%}
+{%- if page.series -%}
+{%- assign series = site.data.series[page.series] -%}
+{%- assign parts = site.posts | where: "series", page.series | reverse -%}
+{%- assign series_url = '/series/' | append: page.series | append: '/' | relative_url -%}
+{%- if include.list -%}
+<section class="site-post__related" aria-labelledby="series-heading">
+  <h2 class="site-eyebrow" id="series-heading">
+    <a class="cds--link" href="{{ series_url }}">{{ series.name | default: page.series }}</a>
+  </h2>
+  <ol class="site-post__related-list">
+    {%- for post in parts -%}
+    <li>
+      {%- if post.url == page.url %}
+      <span class="site-post__related-link" aria-current="page">
+        <span class="site-post__related-title">{{ forloop.index }}. {{ post.title }}</span>
+        <span class="site-post__related-meta">You are here</span>
+      </span>
+      {%- else %}
+      <a class="site-post__related-link" href="{{ post.url | relative_url }}">
+        <span class="site-post__related-title">{{ forloop.index }}. {{ post.title }}</span>
+        <span class="site-post__related-meta">{{ post.date | date: "%B %Y" }}</span>
+      </a>
+      {%- endif %}
+    </li>
+    {%- endfor -%}
+  </ol>
+</section>
+{%- else -%}
+{%- for post in parts -%}{%- if post.url == page.url -%}{%- assign part = forloop.index -%}{%- endif -%}{%- endfor -%}
+<p class="site-post__series">
+  Part {{ part }} of {{ parts.size }} in the series
+  <a class="cds--link cds--link--inline" href="{{ series_url }}">{{ series.name | default: page.series }}</a>
+</p>
+{%- endif -%}
+{%- endif -%}

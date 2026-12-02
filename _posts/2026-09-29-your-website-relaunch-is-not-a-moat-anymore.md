@@ -5,6 +5,7 @@ date: 2026-09-29 13:18:28 +0000
 permalink: "/2026/09/29/your-website-relaunch-is-not-a-moat-anymore/"
 description: "Why Landtag relaunches killed kleineAnfragen.de, how coding agents flip the scraping cost onto the publisher, and why suing readers is the last trick left."
 tags: [open-data, ai-assisted-development, tech-strategy]
+series: software-factory
 og_type: article
 render_with_liquid: false
 ---

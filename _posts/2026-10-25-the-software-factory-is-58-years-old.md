@@ -5,6 +5,7 @@ date: 2026-10-25 19:43:58 +0000
 permalink: "/2026/10/25/the-software-factory-is-58-years-old/"
 description: "Bemer proposed the software factory in 1968, Hitachi built one in 1969. Five things to read from the last people who tried, before building another one."
 tags: [ai-assisted-development, software-architecture, tech-strategy]
+series: software-factory
 og_type: article
 render_with_liquid: false
 ---
@@ -12,7 +13,7 @@ Everybody is building a "software factory" right now. Agents write the code, age
 
 The term is from 1968. Bob Bemer (the ASCII guy) proposed a software factory at the IFIP Congress in Edinburgh, then handed in a design document for one at the NATO conference in Garmisch, the same meeting that coined "software engineering". Hitachi opened the first one in 1969. SDC in Santa Monica built one in 1975 and let it lapse in 1978. Toshiba, NEC and Fujitsu ran theirs for decades. Then Europe tried again with Eureka, HP tried a reuse factory, Microsoft reused the name in 2004 for something else, and it went quiet.
 
-So before I build another one [I am running a small one myself, 31 CLIs for German public APIs, more on that another time], I went and read what the last people who tried had to say. Most of it is free, most of it is short, and the failure modes are exactly the ones people are tweeting about as if they were new: components that nobody reuses, a process that managers quietly route around, and design and production split apart until the work flow breaks.
+So before I build another one [I am running a small one myself, 31 CLIs for German public APIs, more on that [in the series](/series/software-factory/)], I went and read what the last people who tried had to say. Most of it is free, most of it is short, and the failure modes are exactly the ones people are tweeting about as if they were new: components that nobody reuses, a process that managers quietly route around, and design and production split apart until the work flow breaks.
 
 If you read five things, read these:
 

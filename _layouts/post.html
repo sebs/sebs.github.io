@@ -31,6 +31,8 @@ layout: default
       </div>
       {%- endif -%}
 
+      {% include series.html %}
+
       {%- comment -%}
         Posts that first appeared on another site say so up front, linked to
         the original (see scripts/import_dissident_trainings.py).
@@ -51,6 +53,7 @@ layout: default
     </div>
 
     <footer class="site-post__foot">
+      {% include series.html list=true %}
       {%- comment -%} `page.related` comes from _plugins/related_posts.rb (shared topics). {%- endcomment -%}
       {%- if page.related and page.related.size > 0 -%}
       <section class="site-post__related" aria-labelledby="related-heading">

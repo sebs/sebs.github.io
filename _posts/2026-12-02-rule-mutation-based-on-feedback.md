@@ -5,6 +5,7 @@ date: 2026-12-02 09:00:00 +0000
 permalink: "/2026/12/02/rule-mutation-based-on-feedback/"
 description: "An agent goes through finished tasks, picks up what I told Claude to remember and rewrites the project skills. Inspect and adapt, with Claude as the team."
 tags: [ai-assisted-development, agile-practices, developer-tooling]
+series: software-factory
 og_type: article
 render_with_liquid: false
 ---

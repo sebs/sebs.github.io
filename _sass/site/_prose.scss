@@ -55,6 +55,14 @@
   padding: spacing.$spacing-05;
 }
 
+// "Part n of m in the series ..." — one quiet line under the tags.
+.site-post__series {
+  @include type.type-style("body-01");
+
+  color: theme.$text-secondary;
+  margin-block-start: spacing.$spacing-05;
+}
+
 .site-post__foot {
   border-block-start: 1px solid theme.$border-subtle-01;
   margin-block-start: spacing.$spacing-09;

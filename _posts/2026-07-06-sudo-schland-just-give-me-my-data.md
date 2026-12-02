@@ -5,6 +5,7 @@ date: 2026-07-06 17:31:08 +0000
 permalink: "/2026/07/06/sudo-schland-just-give-me-my-data/"
 description: "maschinenlesbar.org wraps German government open data APIs in uniform TypeScript CLIs built by an agent-driven dark factory, so the data can be linked."
 tags: [open-data, ai-assisted-development, developer-tooling]
+series: software-factory
 og_type: article
 image: "/assets/posts/sudo-schland-just-give-me-my-data/og.jpg"
 devto_url: "https://dev.to/sebs/sudo-schland-just-give-me-my-data-4ga7"
