@@ -1,0 +1,40 @@
+// Topography ---------------------------------------------------------------
+// Static contour drawings of the hero shader's field (_includes/topo-*.svg,
+// written by scripts/generate_contours.py). The SVGs carry classes only, so
+// both colour modes come from the theme: hairlines in the subtle border grey,
+// every fifth (major) line in $interactive, the token topography.glsl draws
+// its major contours in.
+@use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/spacing";
+
+.topo {
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topo__minor {
+  stroke: theme.$border-subtle-01;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.topo__major {
+  stroke: theme.$interactive;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+// The mark: rings around a summit, set before the name in the header and the
+// footer. At 20px the outer rings take the secondary text grey so they read.
+.site-mark {
+  block-size: 1.25rem;
+  flex: none;
+  inline-size: 1.25rem;
+  margin-inline-end: spacing.$spacing-03;
+
+  .topo__minor {
+    stroke: theme.$text-secondary;
+  }
+}
