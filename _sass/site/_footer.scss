@@ -10,11 +10,19 @@
   border-block-start: 1px solid theme.$border-subtle-01;
 }
 
+// A strip of the hero's contour field along the footer's top edge, fading out
+// toward the content: the map running out at the bottom of every page.
+.site-footer__band {
+  block-size: 4rem;
+  inline-size: 100%;
+  mask-image: linear-gradient(to bottom, #000 25%, transparent);
+}
+
 .site-footer__inner {
   display: flex;
   flex-direction: column;
   gap: spacing.$spacing-07;
-  padding-block: spacing.$spacing-09 spacing.$spacing-07;
+  padding-block: spacing.$spacing-05 spacing.$spacing-07;
 
   @include breakpoint.breakpoint(md) {
     flex-direction: row;
