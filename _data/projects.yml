@@ -2,8 +2,9 @@
 # Each card surfaces a "this is maintained, depend on it" signal: stars,
 # downloads, last release / activity, license, and links to GitHub / npm / docs.
 #
-# `active: true` renders the "ACTIVE" badge. Leave numeric signals blank to
-# hide that chip.
+# Projects are listed because they are maintained, so there is no "Active"
+# badge. Set `status:` (e.g. "Archived", "Paused") only for the exception; it
+# renders as a tag on the card. Leave numeric signals blank to hide that chip.
 #
 # `downloads` switches the downloads chip on. The card then shows the package's
 # last-30-days count from _data/package_stats.yml (fetched at deploy time), so
@@ -15,7 +16,6 @@
     Fuzzy logic and sets for JavaScript & TypeScript. Robust mathematical
     foundations with full TS types — the mature flagship.
   tags: [TypeScript, npm]
-  active: true
   stars: 50
   downloads: "400/mo"
   license: MIT
@@ -29,7 +29,6 @@
     Specialized skills for LLM agents — file-system operations and codebase
     analysis within the Claude ecosystem. Actively developed.
   tags: [TypeScript, "LLM / AI"]
-  active: true
   stars:
   last_activity: "actively developed"
   license: MIT
@@ -42,7 +41,6 @@
     dependency data across open-source ecosystems. Subject of the "Building
     Open Source with LLMs" talk.
   tags: [Python, CLI]
-  active: true
   stars: 3
   last_activity: "actively developed"
   license: MIT
@@ -54,7 +52,6 @@
     API to Etherscan with a simple interface — Etherscan V2, multichain.
     A long-running, widely depended-on library with a fresh release.
   tags: [JavaScript, npm]
-  active: true
   stars: 552
   downloads: "10k/mo"
   license: MIT
@@ -67,7 +64,6 @@
     A toolchain for developing web components using vanilla JavaScript.
     Actively developed, with recent npm releases.
   tags: [TypeScript, npm]
-  active: true
   stars: 1
   downloads: "250/mo"
   license: MIT
@@ -80,7 +76,6 @@
     A terminal-based wizard for updating the dadamachines TBD-16 — a friendly
     TUI front-end for the hardware's firmware/config flow.
   tags: [Python, CLI]
-  active: true
   stars: 2
   last_activity: "actively developed"
   license: LGPL-3.0
@@ -93,7 +88,6 @@
     estimate and risk, then rank by value/cost. SQLite-backed, usable as a CLI
     or as a Docker-based MCP server for LLM agents.
   tags: [TypeScript, CLI, MCP]
-  active: true
   stars: 2
   last_activity: "v0.5.0 · Sep 2026"
   license: MIT

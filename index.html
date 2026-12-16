@@ -162,8 +162,8 @@ nav: home
       <div class="site-tile__head">
         <h3 class="site-tile__title">{{ project.name }}</h3>
         <div class="site-tile__tags">
-          {%- if project.active -%}
-          <div class="cds--tag cds--tag--sm cds--tag--teal"><span class="cds--tag__label">Active</span></div>
+          {%- if project.status -%}
+          <div class="cds--tag cds--tag--sm cds--tag--gray"><span class="cds--tag__label">{{ project.status }}</span></div>
           {%- endif -%}
           {%- for t in project.tags -%}
           <div class="cds--tag cds--tag--sm cds--tag--outline"><span class="cds--tag__label">{{ t }}</span></div>
