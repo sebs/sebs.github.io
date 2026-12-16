@@ -36,16 +36,23 @@ nav: home
         {% include icon.html name="arrow-up-right" class="cds--btn__icon" %}
       </a>
       {%- endif -%}
+      {%- comment -%}
+        Secondary to the contact button, so ghost rather than tertiary, and
+        grouped so the pair wraps together instead of stranding the last one.
+      {%- endcomment -%}
+      <div class="site-hero__secondary">
       {%- for p in primary -%}
       {%- if p.internal -%}
-      <a class="cds--btn cds--btn--tertiary" href="{{ p.url | relative_url }}">
-      {%- else -%}
-      <a class="cds--btn cds--btn--tertiary" href="{{ p.url }}" target="_blank" rel="noopener me">
-      {%- endif %}
+      <a class="cds--btn cds--btn--ghost" href="{{ p.url | relative_url }}">
         {{ p.name }}
+      {%- else -%}
+      <a class="cds--btn cds--btn--ghost" href="{{ p.url }}" target="_blank" rel="noopener me">
+        {{ p.name }}<span class="cds--visually-hidden"> (opens in a new tab)</span>
+      {%- endif %}
         {% include icon.html name=p.icon class="cds--btn__icon" %}
       </a>
       {%- endfor -%}
+      </div>
     </div>
   </div>
 

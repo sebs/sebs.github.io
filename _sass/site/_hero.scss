@@ -39,7 +39,8 @@
   max-inline-size: 52ch;
 }
 
-.site-hero__actions {
+.site-hero__actions,
+.site-hero__secondary {
   display: flex;
   flex-wrap: wrap;
   gap: spacing.$spacing-03;

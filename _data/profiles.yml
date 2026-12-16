@@ -13,7 +13,7 @@ links:
   - name: GitHub
     handle: "@sebs"
     url: "https://github.com/sebs"
-    icon: terminal
+    icon: github
     rel_me: true
     primary: true
 
