@@ -275,7 +275,7 @@ nav: home
         <li class="cds--contained-list-item cds--contained-list-item--clickable">
           <a class="cds--contained-list-item__content" href="{{ post.url | relative_url }}">
             <span class="site-post-link">
-              <span class="site-post-link__date">{{ post.date | date: "%b %Y" }}</span>
+              <span class="site-post-link__date">{{ post.date | date: "%b %-d, %Y" }}</span>
               <span class="site-post-link__title">{{ post.title }}</span>
               <span class="site-post-link__meta">
                 <span class="site-post-link__launch">{% include icon.html name="arrow-right" %}</span>

@@ -28,13 +28,13 @@
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-  // "2026-06-04" -> "4 Jun 2026". Read as UTC so the date never slips a day,
-  // and spelled out by hand to match the dates Liquid renders ("%-d %b %Y") —
+  // "2026-06-04" -> "Jun 4, 2026". Read as UTC so the date never slips a day,
+  // and spelled out by hand to match the dates Liquid renders ("%b %-d, %Y") —
   // toLocaleDateString says "Sept" in some locales and "September" in others.
   function day(iso) {
     var parsed = new Date(iso + 'T00:00:00Z');
     if (isNaN(parsed.getTime())) return iso;
-    return parsed.getUTCDate() + ' ' + MONTHS[parsed.getUTCMonth()] + ' ' + parsed.getUTCFullYear();
+    return MONTHS[parsed.getUTCMonth()] + ' ' + parsed.getUTCDate() + ', ' + parsed.getUTCFullYear();
   }
 
   // "2026-06-01" -> "Jun 2026", matching Liquid's "%b %Y".

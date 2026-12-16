@@ -139,7 +139,7 @@ permalink: /packages/
         <div class="site-panel__head">
           <span class="site-eyebrow">Releases per month &middot; {{ heat.years[0].year }}&ndash;{{ heat.years.last.year }}</span>
           <span class="site-panel__meta">
-            {{ heat.total }} releases{% if heat.busiest.size > 0 %} &middot; busiest {{ heat.busiest[0].date | date: "%-d %b %Y" }} with {{ heat.busiest[0].n }}{% endif %}
+            {{ heat.total }} releases{% if heat.busiest.size > 0 %} &middot; busiest {{ heat.busiest[0].date | date: "%b %-d, %Y" }} with {{ heat.busiest[0].n }}{% endif %}
             {%- if heat.quiet.size > 0 %} &middot; nothing in {{ heat.quiet | array_to_sentence_string }}{% endif %}
           </span>
         </div>
@@ -212,7 +212,7 @@ permalink: /packages/
               {%- for i in (0..last_week) reversed -%}
               {%- assign week_start = chart.starts[i] -%}
               {%- assign week_value = chart.values[i] -%}
-              <tr><td>{{ week_start | date: "%-d %b %Y" }}</td><td class="site-pkg__num">{% include thousands.html n=week_value %}</td></tr>
+              <tr><td>{{ week_start | date: "%b %-d, %Y" }}</td><td class="site-pkg__num">{% include thousands.html n=week_value %}</td></tr>
               {%- endfor -%}
             </tbody>
           </table>
@@ -436,10 +436,10 @@ permalink: /packages/
                   </div>
                   <dl class="site-pkg-detail__meta">
                     {%- if p.version and p.version != "" -%}
-                    <dt>Latest</dt><dd>v{{ p.version | escape }}{% if p.last_publish != "" %} &middot; {{ p.last_publish | date: "%-d %b %Y" }}{% endif %}</dd>
+                    <dt>Latest</dt><dd>v{{ p.version | escape }}{% if p.last_publish != "" %} &middot; {{ p.last_publish | date: "%b %-d, %Y" }}{% endif %}</dd>
                     {%- endif -%}
                     {%- if p.versions and p.versions > 0 -%}
-                    <dt>Releases</dt><dd>{{ p.versions }}{% if p.first_publish != "" %} since {{ p.first_publish | date: "%-d %b %Y" }}{% endif %}</dd>
+                    <dt>Releases</dt><dd>{{ p.versions }}{% if p.first_publish != "" %} since {{ p.first_publish | date: "%b %-d, %Y" }}{% endif %}</dd>
                     {%- endif -%}
                     {%- if is_image -%}
                     <dt>Pulls</dt><dd>{%- if p.downloads_unavailable -%}Unavailable in this build{%- else -%}{% include thousands.html n=p.dl_month %} in 30 days &middot; {% include thousands.html n=p.dl_total %} in all{%- endif -%}</dd>

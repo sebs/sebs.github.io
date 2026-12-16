@@ -144,7 +144,6 @@
 
   color: theme.$text-secondary;
   grid-column: 1 / -1;
-  text-transform: uppercase;
 
   @include breakpoint.breakpoint(md) {
     grid-column: auto;
