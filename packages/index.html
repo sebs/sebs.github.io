@@ -356,7 +356,7 @@ permalink: /packages/
                 {%- assign scope = scope_parts | pop | join: "/" -%}
                 {%- if scope != "" -%}{%- assign scope = scope | append: "/" -%}{%- endif -%}
                 <a class="cds--link" href="{{ p.url | escape }}" target="_blank" rel="noopener">
-                  {%- if scope != "" -%}<span class="site-pkg__scope">{{ scope | escape }}</span>{%- endif -%}
+                  {%- if scope != "" -%}<span class="site-pkg__scope">{{ scope | escape | replace: "/", "/<wbr>" }}</span>{%- endif -%}
                   {{- short_name | escape -}}
                 </a>
                 {%- comment -%}
@@ -447,10 +447,10 @@ permalink: /packages/
                     <dt>Downloads</dt><dd>{%- if p.downloads_unavailable -%}Unavailable in this build{%- else -%}{% include thousands.html n=p.dl_month %} in 30 days &middot; {% include thousands.html n=p.dl_year %} in 12 months{%- endif -%}</dd>
                     {%- endif -%}
                     {%- if p.package -%}
-                    <dt>Package</dt><dd><a class="cds--link" href="{{ p.package.url | escape }}" target="_blank" rel="noopener">{{ p.package.name | escape }}</a> on {{ p.package.registry_label }}</dd>
+                    <dt>Package</dt><dd><a class="cds--link" href="{{ p.package.url | escape }}" target="_blank" rel="noopener">{{ p.package.name | escape | replace: "/", "/<wbr>" }}</a> on {{ p.package.registry_label }}</dd>
                     {%- endif -%}
                     {%- if p.image -%}
-                    <dt>Image</dt><dd><a class="cds--link" href="{{ p.image.url | escape }}" target="_blank" rel="noopener">{{ p.image.name | escape }}</a></dd>
+                    <dt>Image</dt><dd><a class="cds--link" href="{{ p.image.url | escape }}" target="_blank" rel="noopener">{{ p.image.name | escape | replace: "/", "/<wbr>" }}</a></dd>
                     {%- endif -%}
                     {%- if p.license and p.license != "" -%}<dt>License</dt><dd>{{ p.license | escape }}</dd>{%- endif -%}
                     {%- comment -%} `runtime_label` is Node on npm, Python on PyPI, Platforms for an image. {%- endcomment -%}

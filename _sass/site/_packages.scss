@@ -120,11 +120,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: spacing.$spacing-03;
-  // Scoped names like @maschinenlesbar.org/marktstammdatenregister-cli have no
-  // break opportunity, and Carbon's table has no min-width — without this they
-  // push the whole page wider than a phone viewport.
+  // Scoped names like @maschinenlesbar.org/marktstammdatenregister-cli break
+  // after the <wbr> the template puts behind each "/" and at their hyphens.
+  // `break-word`, not `anywhere`: `anywhere` lets Carbon's auto-sized table
+  // squeeze the column to one character, and the names tear mid-word.
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 // Carbon's link is `display: inline-flex`, so the dimmed scope and the package
