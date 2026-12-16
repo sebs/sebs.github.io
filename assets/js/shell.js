@@ -14,8 +14,15 @@
   var openIcon = toggle.querySelector('[data-nav-icon="open"]');
   var closeIcon = toggle.querySelector('[data-nav-icon="close"]');
 
+  function isOpen() {
+    return nav.classList.contains('cds--side-nav--expanded');
+  }
+
+  // The collapsed panel is only squeezed to zero width, so `inert` (set in the
+  // markup, lifted only while open) is what keeps its links out of the tab order.
   function setOpen(open) {
     nav.classList.toggle('cds--side-nav--expanded', open);
+    nav.inert = !open;
     nav.setAttribute('aria-hidden', String(!open));
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
@@ -26,13 +33,20 @@
   }
 
   toggle.addEventListener('click', function () {
-    setOpen(!nav.classList.contains('cds--side-nav--expanded'));
+    var open = !isOpen();
+    setOpen(open);
+    if (open) {
+      var first = nav.querySelector('a');
+      if (first) first.focus();
+    }
   });
 
   if (overlay) overlay.addEventListener('click', function () { setOpen(false); });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setOpen(false);
+    if (e.key !== 'Escape' || !isOpen()) return;
+    setOpen(false);
+    toggle.focus();
   });
 
   // Following a link inside the panel navigates away; close it either way so
