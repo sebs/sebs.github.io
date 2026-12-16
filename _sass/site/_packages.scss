@@ -37,6 +37,32 @@
   .site-panel__side {
     grid-column: span 2;
   }
+
+  // Side by side, the chart and the movers share a row. The chart grows to
+  // the row's height rather than leaving a blank under its axis; its SVG
+  // has preserveAspectRatio="none", and packages.js reads the plot's size on
+  // every hover, so a taller plot needs nothing else.
+  .site-panel__main {
+    display: flex;
+    flex-direction: column;
+
+    .site-plot {
+      flex: 1;
+      min-block-size: 15rem;
+    }
+
+    .site-chart {
+      block-size: 100%;
+      inset: 0;
+      position: absolute;
+    }
+  }
+
+  // The root is 150% from lg, so the movers' 14rem minimum would leave one
+  // column here though two fit; set two, as below lg.
+  .site-panel__side .site-movers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .site-panel__head {
