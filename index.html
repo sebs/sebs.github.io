@@ -8,6 +8,7 @@ nav: home
 ---
 
 {%- assign primary = site.data.profiles.links | where: "primary", true -%}
+{%- assign contact = site.data.profiles.links | where: "contact", true | first -%}
 
 <!-- Hero -->
 <section class="cds--css-grid cds--css-grid--with-row-gap site-hero">
@@ -27,6 +28,12 @@ nav: home
       <a class="cds--btn cds--btn--primary" href="{{ site.data.profiles.sponsor.url }}">
         Sponsor
         {% include icon.html name="heart" class="cds--btn__icon" %}
+      </a>
+      {%- endif -%}
+      {%- if contact -%}
+      <a class="cds--btn cds--btn--primary" href="{{ contact.url }}" target="_blank" rel="noopener me">
+        Get in touch on {{ contact.name }}<span class="cds--visually-hidden"> (opens in a new tab)</span>
+        {% include icon.html name="arrow-up-right" class="cds--btn__icon" %}
       </a>
       {%- endif -%}
       {%- for p in primary -%}

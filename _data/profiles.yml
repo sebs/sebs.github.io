@@ -6,6 +6,8 @@
 # `primary: true` also surfaces the link as a hero CTA.
 # `internal: true` marks a page on this site: it opens in the same tab and is
 # left out of JSON-LD `sameAs`, which names other profiles of the same person.
+# `contact: true` makes the link the way to get in touch: the hero's primary
+# button and the line under the CV intro point at it. Set it on one link.
 
 links:
   - name: GitHub
@@ -26,6 +28,7 @@ links:
     url: "https://www.linkedin.com/in/sebastian-sch%C3%BCrmann-7a642011/"
     icon: work
     rel_me: true
+    contact: true
 
 # --- Sponsorship -------------------------------------------------------------
 # GitHub Sponsors is not yet enabled on the `sebs` profile, so Sponsor CTAs are
