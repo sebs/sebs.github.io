@@ -256,7 +256,7 @@ permalink: /packages/
         </button>
         {%- for r in totals.registries -%}
         <button type="button" class="cds--content-switcher-btn" aria-pressed="false" data-filter="{{ r.registry }}">
-          <span class="cds--content-switcher__label">{% if r.registry == "pypi" %}Python{% else %}{{ r.label }}{% endif %} <span class="site-pkg-filter__count">{{ r.packages }}</span></span>
+          <span class="cds--content-switcher__label">{{ r.label }} <span class="site-pkg-filter__count">{{ r.packages }}</span></span>
         </button>
         {%- endfor -%}
       </div>

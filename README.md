@@ -29,7 +29,7 @@ that used to live on dev.to were migrated here.
   (which sort it into a domain group), real example invocations lifted from its
   README, and the publish history behind the release heatmap.
   `assets/js/packages.js` adds the behaviour on top — table sorting, the
-  Top / npm / Python / Docker filter, search, copy buttons, and the chart readouts — and the page degrades to its
+  Top / npm / PyPI / Docker filter, search, copy buttons, and the chart readouts — and the page degrades to its
   static render without it.
 
   The two registries are not symmetrical. npm publishes downloads itself; PyPI
