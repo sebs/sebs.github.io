@@ -168,8 +168,11 @@ MAX_KEYWORDS = 6
 # Release-heatmap intensity: a cell with at least HEAT_STEPS[i] releases is
 # level i+1. Fixed, roughly logarithmic steps rather than a linear scale — a
 # single release is the common case and has to stay visible next to the days
-# the whole CLI family was published at once.
-HEAT_STEPS = (1, 2, 4, 10)
+# the whole CLI family was published at once. Months range from one release to
+# a few hundred, so the top steps reach that far; the page reads the steps
+# from the heatmap data for its legend and copy, and _packages.scss styles one
+# shade per level (1-5).
+HEAT_STEPS = (1, 3, 10, 30, 100)
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
@@ -570,6 +573,8 @@ def release_heatmap(packages, today):
         "busiest": [{"date": d, "n": n} for d, n in per_day.most_common(3)],
         # Column axis labels, one per month column.
         "months": list(MONTHS),
+        # Lower bound of each intensity level, for the legend and its copy.
+        "steps": list(HEAT_STEPS),
     }
 
 

@@ -169,18 +169,28 @@ permalink: /packages/
           <div class="site-tip" data-tip hidden aria-hidden="true"></div>
         </div>
         <div class="site-heat__foot">
+          {%- comment -%}
+            Steps come from HEAT_STEPS in scripts/fetch_package_stats.py, via the
+            heatmap data; a stats file written before they were exported falls
+            back to the steps it was built with.
+          {%- endcomment -%}
+          {%- assign heat_steps = heat.steps | default: "1,2,4,10" -%}
+          {%- if heat_steps.first == nil -%}{%- assign heat_steps = heat_steps | split: "," -%}{%- endif -%}
+          {%- assign heat_steps_head = heat_steps | slice: 0, heat_steps.size | pop | join: ", " -%}
           <p class="site-helper">
             Hover or tab into the grid for the packages behind each month. Totals
-            per year on the right; the shades step at 1, 2, 4 and 10 releases.
+            per year on the right; the shades step at {{ heat_steps_head }} and {{ heat_steps.last }} releases.
           </p>
-          {%- comment -%} Buckets mirror HEAT_STEPS in scripts/fetch_package_stats.py. {%- endcomment -%}
-          <div class="site-heat__legend" aria-label="Releases per month">
-            <span>Fewer</span>
-            <span class="site-heat__cell" data-l="1" title="1"></span>
-            <span class="site-heat__cell" data-l="2" title="2–3"></span>
-            <span class="site-heat__cell" data-l="3" title="4–9"></span>
-            <span class="site-heat__cell" data-l="4" title="10 or more"></span>
-            <span>More</span>
+          <div class="site-heat__legend" role="img" aria-label="Shades from no releases to {{ heat_steps.last }} or more a month">
+            <span aria-hidden="true">0</span>
+            <span class="site-heat__cell" data-l="0" title="No releases"></span>
+            {%- for step in heat_steps -%}
+            {%- assign next = heat_steps[forloop.index] -%}
+            {%- assign low = step | plus: 0 -%}
+            {%- if next -%}{%- assign high = next | minus: 1 -%}{%- endif -%}
+            <span class="site-heat__cell" data-l="{{ forloop.index }}" title="{% if next == nil %}{{ low }} or more{% elsif high == low %}{{ low }}{% else %}{{ low }}–{{ high }}{% endif %}"></span>
+            {%- endfor -%}
+            <span aria-hidden="true">{{ heat_steps.last }}+</span>
           </div>
         </div>
       </div>
