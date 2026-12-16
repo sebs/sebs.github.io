@@ -226,7 +226,6 @@
 
   color: theme.$text-secondary;
   display: none;
-  text-align: end;
 
   @include breakpoint.breakpoint(md) {
     display: table-cell;
@@ -237,12 +236,11 @@
   color: theme.$link-primary;
 }
 
+// One topic per line, never split: names like "AI, Skills & Critical
+// Thinking" run to several words, and two of them side by side wrapped
+// mid-name into a ragged column.
 .site-archive-tag {
   color: theme.$text-secondary;
-}
-
-// Topic names are multi-word, so neighbours need a visible separator.
-.site-archive-tag + .site-archive-tag::before {
-  content: "·";
-  margin-inline: spacing.$spacing-03;
+  display: block;
+  white-space: nowrap;
 }
