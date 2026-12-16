@@ -163,7 +163,24 @@ nav: home
           <span class="site-signal">{% include icon.html name="star" %}{{ project.stars }}</span>
           {%- endif -%}
           {%- if project.downloads -%}
-          <span class="site-signal">{% include icon.html name="download" %}{{ project.downloads }}</span>
+          {%- comment -%}
+            The figure in projects.yml is only a fallback: when the deploy's
+            package stats know the package, the card shows its last-30-days
+            count, so it always agrees with /packages/.
+          {%- endcomment -%}
+          {%- assign pkg_name = project.package | default: project.name -%}
+          {%- assign stat = site.data.package_stats.packages | where: "name", pkg_name | first -%}
+          {%- assign shown_downloads = project.downloads -%}
+          {%- if stat and stat.dl_month and stat.dl_month > 0 -%}
+            {%- if stat.dl_month >= 10000 -%}
+              {%- assign shown_downloads = stat.dl_month | divided_by: 1000 | append: "k/mo" -%}
+            {%- elsif stat.dl_month >= 1000 -%}
+              {%- assign shown_downloads = stat.dl_month | divided_by: 1000.0 | round: 1 | append: "k/mo" -%}
+            {%- else -%}
+              {%- assign shown_downloads = stat.dl_month | append: "/mo" -%}
+            {%- endif -%}
+          {%- endif -%}
+          <span class="site-signal">{% include icon.html name="download" %}{{ shown_downloads }}</span>
           {%- endif -%}
           {%- if project.last_activity -%}
           <span class="site-signal site-signal--active">{% include icon.html name="history" %}{{ project.last_activity }}</span>

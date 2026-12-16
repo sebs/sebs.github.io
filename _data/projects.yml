@@ -4,6 +4,11 @@
 #
 # `active: true` renders the "ACTIVE" badge. Leave numeric signals blank to
 # hide that chip.
+#
+# `downloads` switches the downloads chip on. The card then shows the package's
+# last-30-days count from _data/package_stats.yml (fetched at deploy time), so
+# it matches /packages/; the value written here is only the fallback for builds
+# without stats. Set `package:` when the registry name differs from `name`.
 
 - name: es6-fuzz
   description: >-
