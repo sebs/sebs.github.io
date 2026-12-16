@@ -6,7 +6,8 @@
   On a topic page pass `exclude=page.title`, so the rows name the posts' other
   topics instead of repeating the one being listed. A series overview passes
   `numbered=true`, which prefixes each title with its part number, matching the
-  list at the foot of every part.
+  list at the foot of every part. /blog/ passes `filterable=true`, which puts
+  each row's title and summary in `data-post-filter-item` for assets/js/blog.js.
 {%- endcomment -%}
 {%- assign fmt = include.date_format | default: "%b %-d, %Y" -%}
 <div class="cds--structured-list cds--structured-list--condensed cds--structured-list--flush">
@@ -16,7 +17,12 @@
     {%- for tag in post.tags -%}
       {%- if tag != include.exclude and shown.size < 2 -%}{%- assign shown = shown | push: tag -%}{%- endif -%}
     {%- endfor -%}
+    {%- if include.filterable -%}
+    {%- assign row_summary = post.description | default: post.excerpt | strip_html | strip -%}
+    <a class="cds--structured-list-row" href="{{ post.url | relative_url }}" data-post-filter-item="{{ post.title | append: ' ' | append: row_summary | downcase | escape }}">
+    {%- else %}
     <a class="cds--structured-list-row" href="{{ post.url | relative_url }}">
+    {%- endif -%}
       <div class="cds--structured-list-td site-archive-date">
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: fmt }}</time>
       </div>

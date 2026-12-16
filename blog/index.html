@@ -94,14 +94,45 @@ redirect_from:
   {%- endif -%}
 </section>
 
-<section class="cds--css-grid">
+{%- comment -%}
+  Filter: narrows the latest entries and the archive to posts whose title or
+  summary holds every typed word (assets/js/blog.js). Hidden until the script
+  runs, so without JavaScript the page is the plain list.
+{%- endcomment -%}
+<section class="cds--css-grid site-pb-07" data-post-filter hidden>
+  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-6 cds--lg:col-span-8">
+    <div class="cds--search cds--search--md" role="search">
+      <div class="cds--search-magnifier" aria-hidden="true">
+        {% include icon.html name="search" class="cds--search-magnifier-icon" %}
+      </div>
+      <label class="cds--label" for="post-filter">Filter posts</label>
+      <input class="cds--search-input" id="post-filter" type="text" role="searchbox"
+             placeholder="Filter by title or summary" autocomplete="off" data-post-filter-input>
+      <button type="button" class="cds--search-close cds--search-close--hidden"
+              aria-label="Clear filter" data-post-filter-clear>
+        {% include icon.html name="close" %}
+      </button>
+    </div>
+    <p class="site-helper site-mt-05" data-post-filter-count aria-live="polite"></p>
+    <div class="site-empty" data-post-filter-empty hidden>
+      <p data-post-filter-empty-text></p>
+      <div class="site-empty__actions">
+        <a class="cds--btn cds--btn--tertiary cds--btn--sm" href="#browse">Browse by topic</a>
+        <button type="button" class="cds--btn cds--btn--ghost cds--btn--sm" data-post-filter-reset>Clear filter</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cds--css-grid" data-post-filter-group>
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-10">
     <div class="site-rule-head">
       <span class="site-eyebrow">Latest</span>
     </div>
     <ol class="site-blog">
       {%- for post in latest -%}
-      <li class="site-blog__entry">
+      {%- assign summary = post.description | default: post.excerpt | strip_html | strip -%}
+      <li class="site-blog__entry" data-post-filter-item="{{ post.title | append: ' ' | append: summary | downcase | escape }}">
         <article>
           <p class="site-blog__meta">
             <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time>
@@ -111,7 +142,6 @@ redirect_from:
           <h2 class="site-blog__title">
             <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
           </h2>
-          {%- assign summary = post.description | default: post.excerpt | strip_html | strip -%}
           {%- if summary != "" -%}
           <p class="site-blog__summary">{{ summary | truncatewords: 45 }}</p>
           {%- endif -%}
@@ -130,20 +160,22 @@ redirect_from:
 </section>
 
 {%- if older.size > 0 -%}
-<section class="cds--css-grid site-mt-09 site-pb-10" id="archive">
+<section class="cds--css-grid site-mt-09 site-pb-10" id="archive" data-post-filter-group>
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-12">
     <div class="site-rule-head">
       <span class="site-eyebrow">Archive</span>
     </div>
     {%- assign by_year = older | group_by_exp: "p", "p.date | date: '%Y'" -%}
     {%- for year in by_year -%}
-    <div class="site-archive-year">
+    <div class="site-archive-year" data-post-filter-group>
       <h2 class="site-archive-year__label">
         <a href="{{ '/archives/' | append: year.name | append: '/' | relative_url }}">{{ year.name }}</a>
       </h2>
-      {%- include post-list.html posts=year.items date_format="%b %-d" -%}
+      {%- include post-list.html posts=year.items date_format="%b %-d" filterable=true -%}
     </div>
     {%- endfor -%}
   </div>
 </section>
 {%- endif -%}
+
+<script src="{{ '/assets/js/blog.js' | relative_url }}" defer></script>
