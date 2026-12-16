@@ -11,8 +11,9 @@ noindex: true
   bare relative path.
 {%- endcomment -%}
 
-<section class="cds--css-grid site-page-head">
-  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-6 cds--lg:col-span-8">
+<section class="cds--css-grid site-page-head site-notfound">
+  {% include topo-field.svg class="site-notfound__map" %}
+  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-6 cds--lg:col-span-8 site-notfound__body">
     <h1 class="site-page-head__title">Page not found</h1>
     <p class="site-section__lead">
       There is no page at this address. The link may be mistyped, or the page

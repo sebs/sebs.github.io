@@ -6,6 +6,7 @@
 // its major contours in.
 @use "@carbon/styles/scss/theme";
 @use "@carbon/styles/scss/spacing";
+@use "@carbon/styles/scss/breakpoint";
 
 .topo {
   display: block;
@@ -36,5 +37,43 @@
 
   .topo__minor {
     stroke: theme.$text-secondary;
+  }
+}
+
+// The 404 page: the whole field behind the page head — off the map. From md
+// up it fills the head and fades out toward the text column on the left; on
+// a phone it is a band above the heading, fading into it.
+.site-notfound {
+  position: relative;
+}
+
+.site-notfound__body {
+  position: relative;
+}
+
+.site-notfound__map {
+  block-size: 10rem;
+  inline-size: 100%;
+  inset: 0 0 auto;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent);
+  pointer-events: none;
+  position: absolute;
+
+  @include breakpoint.breakpoint(md) {
+    block-size: 100%;
+    // Clear of the text on the left, and no hard edge where the head ends.
+    mask-composite: intersect;
+    mask-image:
+      linear-gradient(to right, transparent 30%, #000 75%),
+      linear-gradient(to bottom, #000 60%, transparent);
+  }
+}
+
+// Room for the band above the heading on a phone.
+.site-notfound .site-notfound__body {
+  padding-block-start: 8rem;
+
+  @include breakpoint.breakpoint(md) {
+    padding-block-start: 0;
   }
 }
