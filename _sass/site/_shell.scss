@@ -44,6 +44,18 @@
   margin-inline: spacing.$spacing-03;
 }
 
+// Carbon centres a header action's bare <svg>; ours sits in a span per mode,
+// so centre the button's content and let each span hug its icon — as inline
+// boxes they would sit on the text baseline, top-left of the 3rem square.
+.site-theme-toggle {
+  align-items: center;
+  justify-content: center;
+
+  > span {
+    display: flex;
+  }
+}
+
 // The theme toggle shows one icon per mode.
 [data-theme="dark"] .site-theme-toggle__to-dark,
 [data-theme="light"] .site-theme-toggle__to-light {
