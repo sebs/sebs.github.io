@@ -208,6 +208,9 @@
     var search = document.querySelector('[data-pkg-search]');
     var clear = document.querySelector('[data-pkg-clear]');
     var empty = document.querySelector('[data-pkg-empty]');
+    var emptyText = empty && empty.querySelector('[data-pkg-empty-text]');
+    var emptyAll = empty && empty.querySelector('[data-pkg-empty-all]');
+    var emptyClear = empty && empty.querySelector('[data-pkg-empty-clear]');
     var count = document.querySelector('[data-pkg-count]');
     var more = document.querySelector('[data-pkg-more]');
     var moreButton = more && more.querySelector('[data-pkg-more-button]');
@@ -234,14 +237,17 @@
       var limited = filter === 'top' && !showAll && query === '';
       var scope = 0;
       var matches = 0;
+      var matchesAnywhere = 0;
       var shown = 0;
 
       shownOrder.forEach(function (entry) {
         var included = inFilter(entry);
         if (included) scope += 1;
-        var match = included && terms.every(function (term) {
+        var hit = terms.every(function (term) {
           return entry.text.indexOf(term) !== -1;
         });
+        if (hit) matchesAnywhere += 1;
+        var match = included && hit;
         if (match) matches += 1;
         var visible = match && (!limited || matches <= LIMIT);
         entry.row.hidden = !visible;
@@ -252,6 +258,22 @@
       var where = filter === 'top' ? '' : ' on ' + (REGISTRY_NAMES[filter] || filter);
       clear.classList.toggle('cds--search-close--hidden', !query);
       empty.hidden = matches > 0;
+      if (!empty.hidden) {
+        // Name what was searched and where, and offer the way out: the same
+        // search across every registry when that finds something, or a reset.
+        if (emptyText) {
+          emptyText.textContent = 'Nothing' + (where || ' in the catalogue') +
+            ' matches \u201c' + search.value.trim() + '\u201d.';
+        }
+        if (emptyAll) {
+          var elsewhere = filter !== 'top' && matchesAnywhere > 0;
+          emptyAll.hidden = !elsewhere;
+          if (elsewhere) {
+            emptyAll.textContent = 'Search all registries (' + matchesAnywhere +
+              (matchesAnywhere === 1 ? ' match)' : ' matches)');
+          }
+        }
+      }
       if (more) {
         more.hidden = !limited || shown === matches;
         if (moreButton) moreButton.textContent = 'Show all ' + entries.length + ' rows';
@@ -262,17 +284,28 @@
         : (shown === scope ? rows(scope) + where : 'The ' + shown + ' busiest of ' + rows(scope));
     }
 
+    function selectFilter(value) {
+      filter = value;
+      filterButtons.forEach(function (other) {
+        var selected = other.getAttribute('data-filter') === value;
+        other.classList.toggle('cds--content-switcher--selected', selected);
+        other.setAttribute('aria-pressed', String(selected));
+      });
+      applyFilter();
+    }
+
     filterButtons.forEach(function (button) {
       button.addEventListener('click', function () {
-        filter = button.getAttribute('data-filter');
-        filterButtons.forEach(function (other) {
-          var selected = other === button;
-          other.classList.toggle('cds--content-switcher--selected', selected);
-          other.setAttribute('aria-pressed', String(selected));
-        });
-        applyFilter();
+        selectFilter(button.getAttribute('data-filter'));
       });
     });
+
+    if (emptyAll) {
+      emptyAll.addEventListener('click', function () {
+        selectFilter('top');
+        search.focus();
+      });
+    }
 
     if (moreButton) {
       moreButton.addEventListener('click', function () {
@@ -291,11 +324,13 @@
     search.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') { search.value = ''; applyFilter(); }
     });
-    clear.addEventListener('click', function () {
+    function clearSearch() {
       search.value = '';
       applyFilter();
       search.focus();
-    });
+    }
+    clear.addEventListener('click', clearSearch);
+    if (emptyClear) emptyClear.addEventListener('click', clearSearch);
 
     toolbar.hidden = false;
     applyFilter();

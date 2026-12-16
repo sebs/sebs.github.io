@@ -469,7 +469,13 @@ permalink: /packages/
     <div class="site-pkg-more" data-pkg-more hidden>
       <button type="button" class="cds--btn cds--btn--tertiary cds--btn--sm" data-pkg-more-button></button>
     </div>
-    <p class="site-empty" data-pkg-empty hidden>Nothing here matches that search.</p>
+    <div class="site-empty" data-pkg-empty hidden>
+      <p data-pkg-empty-text>Nothing here matches that search.</p>
+      <div class="site-empty__actions">
+        <button type="button" class="cds--btn cds--btn--tertiary cds--btn--sm" data-pkg-empty-all hidden></button>
+        <button type="button" class="cds--btn cds--btn--ghost cds--btn--sm" data-pkg-empty-clear>Clear search</button>
+      </div>
+    </div>
 
     {%- comment -%}
       The install line is spelled out here too: opening a row needs JavaScript,
