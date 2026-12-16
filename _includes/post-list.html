@@ -4,7 +4,9 @@
 
   Usage: {% include post-list.html posts=year.items date_format="%b %-d" %}
   On a topic page pass `exclude=page.title`, so the rows name the posts' other
-  topics instead of repeating the one being listed.
+  topics instead of repeating the one being listed. A series overview passes
+  `numbered=true`, which prefixes each title with its part number, matching the
+  list at the foot of every part.
 {%- endcomment -%}
 {%- assign fmt = include.date_format | default: "%b %-d, %Y" -%}
 <div class="cds--structured-list cds--structured-list--condensed cds--structured-list--flush">
@@ -18,7 +20,7 @@
       <div class="cds--structured-list-td site-archive-date">
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: fmt }}</time>
       </div>
-      <div class="cds--structured-list-td site-archive-title">{{ post.title }}</div>
+      <div class="cds--structured-list-td site-archive-title">{% if include.numbered %}{{ forloop.index }}. {% endif %}{{ post.title }}</div>
       <div class="cds--structured-list-td site-archive-tags">
         {%- for tag in shown -%}<span class="site-archive-tag">{{ site.data.topics[tag].name | default: tag }}</span>{%- endfor -%}
       </div>
