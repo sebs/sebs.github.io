@@ -424,6 +424,28 @@
       var last = cells[cells.length - 1];
       scroller.scrollLeft = last.offsetLeft - scroller.clientWidth / 2;
     }
+
+    // On a phone the grid scrolls sideways. Mark the sides with months out
+    // of view (the stylesheet fades them) and say which way to swipe.
+    var hint = document.querySelector('[data-heat-hint]');
+    function markOverflow() {
+      if (!scroller) return;
+      var max = scroller.scrollWidth - scroller.clientWidth;
+      var before = max > 1 && scroller.scrollLeft > 1;
+      var after = max > 1 && scroller.scrollLeft < max - 1;
+      plot.toggleAttribute('data-more-start', before);
+      plot.toggleAttribute('data-more-end', after);
+      if (!hint) return;
+      hint.hidden = !before && !after;
+      hint.textContent = before && after ? '← Swipe for the other months →'
+        : before ? '← Swipe for earlier months'
+        : after ? 'Swipe for later months →' : '';
+    }
+    if (scroller) {
+      scroller.addEventListener('scroll', markOverflow, { passive: true });
+      window.addEventListener('resize', markOverflow);
+      markOverflow();
+    }
   }
 
   // --- Combined download chart ---------------------------------------------

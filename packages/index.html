@@ -149,6 +149,8 @@ permalink: /packages/
               <div class="site-heat__months" aria-hidden="true">
                 <span class="site-heat__year"></span>
                 {%- for m in heat.months -%}<span>{{ m }}</span>{%- endfor -%}
+                {%- comment -%} Pinned like the totals below it, so month labels scroll under it rather than past it. {%- endcomment -%}
+                <span class="site-heat__total"></span>
               </div>
               {%- for y in heat.years -%}
               <div class="site-heat__row">
@@ -168,6 +170,12 @@ permalink: /packages/
           </div>
           <div class="site-tip" data-tip hidden aria-hidden="true"></div>
         </div>
+        {%- comment -%}
+          Shown by packages.js while the grid is wider than its tile, naming
+          the side with months out of view. Keyboard and screen-reader users
+          walk the grid with the arrow keys, so it is for the eye only.
+        {%- endcomment -%}
+        <p class="site-helper site-heat__hint" data-heat-hint hidden aria-hidden="true"></p>
         <div class="site-heat__foot">
           {%- comment -%}
             Steps come from HEAT_STEPS in scripts/fetch_package_stats.py, via the

@@ -367,6 +367,44 @@
   overflow-x: auto;
 }
 
+// Scroll cue. packages.js sets data-more-start / data-more-end on the plot
+// while months sit out of view on that side; a fade just inside the pinned
+// year and total columns then shows the grid going on under them, and hides
+// the half-cut column that would otherwise peek out from beneath them.
+.site-plot[data-heat] {
+  &::before,
+  &::after {
+    content: "";
+    inline-size: spacing.$spacing-07;
+    inset-block: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity motion.$duration-fast-02 motion.motion(standard, productive);
+    z-index: 2;
+  }
+
+  // Past the 2px gap each pinned column paints over with its shadow.
+  &::before {
+    background: linear-gradient(to right, theme.$layer-01, transparent);
+    inset-inline-start: calc(2.75rem + 2px);
+  }
+
+  &::after {
+    background: linear-gradient(to left, theme.$layer-01, transparent);
+    inset-inline-end: calc(2.5rem + 2px);
+  }
+
+  &[data-more-start]::before,
+  &[data-more-end]::after {
+    opacity: 1;
+  }
+}
+
+.site-heat__hint {
+  margin-block-start: spacing.$spacing-03;
+}
+
 .site-heat {
   display: flex;
   flex-direction: column;
@@ -506,7 +544,8 @@
   padding: spacing.$spacing-03 spacing.$spacing-05;
   pointer-events: none;
   position: absolute;
-  z-index: 2;
+  // Above the heatmap's scroll-cue fades, which sit at 2.
+  z-index: 3;
 
   // Value first, label after — the reader has the week and wants the number.
   strong {
