@@ -1,0 +1,44 @@
+---
+layout: default
+title: Page not found
+description: There is no page at this address.
+permalink: /404.html
+noindex: true
+---
+{%- comment -%}
+  GitHub Pages serves this file for every unknown path, so the page can sit at
+  any depth: every link here goes through relative_url (root-relative), never a
+  bare relative path.
+{%- endcomment -%}
+
+<section class="cds--css-grid site-page-head">
+  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-6 cds--lg:col-span-8">
+    <h1 class="site-page-head__title">Page not found</h1>
+    <p class="site-section__lead">
+      There is no page at this address. The link may be mistyped, or the page
+      has moved.
+    </p>
+    <p class="site-mt-07">
+      <a class="cds--btn cds--btn--primary" href="{{ '/' | relative_url }}">
+        Go to the home page
+        {% include icon.html name="arrow-right" class="cds--btn__icon" %}
+      </a>
+    </p>
+    <nav class="site-mt-07" aria-label="Sections">
+      <ul class="site-link-row">
+        <li><a class="cds--link cds--link--lg" href="{{ '/blog/' | relative_url }}">Blog</a></li>
+        <li><a class="cds--link cds--link--lg" href="{{ '/packages/' | relative_url }}">Packages</a></li>
+        <li><a class="cds--link cds--link--lg" href="{{ '/talks/' | relative_url }}">Talks</a></li>
+        <li><a class="cds--link cds--link--lg" href="{{ '/cv/' | relative_url }}">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<section class="cds--css-grid site-pb-10">
+  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-10">
+    <h2 class="site-section__title">Latest posts</h2>
+    {%- assign recent = site.posts | slice: 0, 5 -%}
+    {%- include post-list.html posts=recent -%}
+  </div>
+</section>

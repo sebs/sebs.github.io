@@ -143,6 +143,13 @@
   }
 }
 
+// A wrapping row of plain links (section shortcuts on the 404 page).
+.site-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-03 spacing.$spacing-06;
+}
+
 // Vertical spacing utilities, expressed in Carbon's spacing scale.
 .site-stack-07 > * + * { margin-block-start: spacing.$spacing-07; }
 .site-mt-09 { margin-block-start: spacing.$spacing-09; }
