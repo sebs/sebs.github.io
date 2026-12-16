@@ -15,13 +15,17 @@ nav: writing
       <div class="cds--breadcrumb-item">
         <a class="cds--link" href="{{ '/blog/' | relative_url }}">Blog</a>
       </div>
+      {%- if page.type == 'tag' %}
+      <div class="cds--breadcrumb-item">
+        <a class="cds--link" href="{{ '/tags/' | relative_url }}">Topics</a>
+      </div>
+      {%- else %}
       <div class="cds--breadcrumb-item cds--breadcrumb-item--current">
         <span class="cds--link">
-          {%- if page.type == 'tag' -%}Topic
-          {%- elsif page.type == 'month' -%}Monthly archive
-          {%- else -%}Yearly archive{%- endif -%}
+          {%- if page.type == 'month' -%}Monthly archive{%- else -%}Yearly archive{%- endif -%}
         </span>
       </div>
+      {%- endif %}
     </nav>
     <h1 class="site-page-head__title site-mt-07">
       {%- if page.type == 'tag' -%}{{ topic.name | default: page.title }}
