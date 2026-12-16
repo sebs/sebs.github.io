@@ -787,10 +787,14 @@ def npm_metadata(pkg):
     times = doc.get("time") or {}
     out["first_publish"] = iso_day(times.get("created"))
     out["last_publish"] = iso_day(times.get(latest) or times.get("modified"))
+    # `time` keeps an entry for every version ever published, unpublished ones
+    # included; count only the versions still in the document, so the heatmap
+    # and the "Releases" figure (len of `versions`) are the same set.
+    published = doc.get("versions") or {}
     out["_releases"] = sorted(
         (day, ver) for ver, day in (
             (ver, iso_day(ts)) for ver, ts in times.items()
-            if ver not in ("created", "modified") and isinstance(ts, str)
+            if ver in published and isinstance(ts, str)
         ) if day
     )
     return out
