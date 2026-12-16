@@ -24,34 +24,7 @@ permalink: /talks/
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-12">
     <div class="site-talks">
       {%- for talk in site.data.talks.featured -%}
-      <article class="site-talk">
-        <div class="site-talk__year">{{ talk.year }}</div>
-        <div class="site-talk__body">
-          <h2 class="site-talk__title">{{ talk.title }}</h2>
-          {%- if talk.venue -%}
-          <span class="site-talk__venue">{% include icon.html name="location" %}{{ talk.venue }}</span>
-          {%- endif -%}
-          {%- if talk.description -%}
-          <p class="site-talk__desc">{{ talk.description }}</p>
-          {%- endif -%}
-          {%- if talk.video_url or talk.slides_url -%}
-          <div class="site-talk__links">
-            {%- if talk.video_url -%}
-            <a class="cds--btn cds--btn--tertiary cds--btn--sm" href="{{ talk.video_url }}" target="_blank" rel="noopener">
-              Watch video
-              {% include icon.html name="play" class="cds--btn__icon" %}
-            </a>
-            {%- endif -%}
-            {%- if talk.slides_url -%}
-            <a class="cds--btn cds--btn--tertiary cds--btn--sm" href="{{ talk.slides_url }}" target="_blank" rel="noopener">
-              Slides
-              {% include icon.html name="slides" class="cds--btn__icon" %}
-            </a>
-            {%- endif -%}
-          </div>
-          {%- endif -%}
-        </div>
-      </article>
+      {%- include talk.html talk=talk heading="h2" full=true -%}
       {%- endfor -%}
     </div>
   </div>

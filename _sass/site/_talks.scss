@@ -39,6 +39,19 @@
 
 .site-talk__title {
   @include type.type-style("productive-heading-04");
+
+  // The title opens the slides; it reads as a heading until hovered or
+  // focused, like the post titles on /blog/.
+  a {
+    color: theme.$text-primary;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: theme.$link-primary;
+      text-decoration: underline;
+    }
+  }
 }
 
 .site-talk__venue {

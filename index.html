@@ -293,15 +293,7 @@ nav: home
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-12">
     <div class="site-talks">
       {%- for talk in site.data.talks.featured limit: 3 -%}
-      <article class="site-talk">
-        <div class="site-talk__year">{{ talk.year }}</div>
-        <div class="site-talk__body">
-          <h3 class="site-talk__title">{{ talk.title }}</h3>
-          {%- if talk.venue -%}
-          <span class="site-talk__venue">{% include icon.html name="location" %}{{ talk.venue }}</span>
-          {%- endif -%}
-        </div>
-      </article>
+      {%- include talk.html talk=talk heading="h3" -%}
       {%- endfor -%}
     </div>
   </div>
