@@ -1,8 +1,12 @@
 ---
 layout: default
 ---
+{%- comment -%}
+  From lg the reading column is centred: 8 of 16 columns, starting at the 5th.
+  Pinned to the left it left the right half of a wide screen empty.
+{%- endcomment -%}
 <article class="cds--css-grid site-post">
-  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-7 cds--lg:col-span-8">
+  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-7 cds--lg:col-start-5 cds--lg:col-span-8">
     <header class="site-post__head">
       <nav class="cds--breadcrumb cds--breadcrumb--sm cds--breadcrumb--no-trailing-slash" aria-label="Breadcrumb">
         <div class="cds--breadcrumb-item">
