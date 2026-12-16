@@ -96,6 +96,14 @@ a {
   @include type.type-style("body-01");
 }
 
+// Below 42rem Carbon sets the breadcrumb `display: inline` but leaves each
+// item `display: flex`, so on a phone every item takes a line of its own.
+// One wrapping row at every width, as Carbon already does from 42rem up.
+.#{$prefix}--breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 .site-muted,
 .site-helper { color: theme.$text-secondary; }
 
