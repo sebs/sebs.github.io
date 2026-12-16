@@ -10,6 +10,56 @@
 @use "@carbon/styles/scss/breakpoint";
 @use "@carbon/styles/scss/config" as *;
 
+// --- Blog: browse by topic and series ---
+.site-browse {
+  padding-block-end: spacing.$spacing-09;
+}
+
+.site-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-03;
+
+  // Topic names run to a few words; Carbon's tag would cut them off.
+  .#{$prefix}--tag {
+    margin: 0;
+    max-inline-size: none;
+  }
+
+  .#{$prefix}--tag__label {
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+.site-topics__count {
+  color: theme.$text-secondary;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: spacing.$spacing-02;
+}
+
+.site-series-card__title {
+  @include type.type-style("productive-heading-03");
+
+  margin-block-end: spacing.$spacing-03;
+
+  a {
+    color: theme.$text-primary;
+
+    &:hover,
+    &:focus-visible {
+      color: theme.$link-primary;
+      text-decoration: underline;
+    }
+  }
+}
+
+.site-series-card__meta {
+  @include type.type-style("body-01");
+
+  color: theme.$text-secondary;
+}
+
 // --- Blog: latest posts ---
 .site-blog {
   list-style: none;

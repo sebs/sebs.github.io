@@ -35,6 +35,65 @@ redirect_from:
   </div>
 </section>
 
+{%- comment -%}
+  Browse: every topic with its post count, busiest first, and every series.
+  A second way into the blog for readers who came for one subject; the
+  newest-first list below stays the default.
+{%- endcomment -%}
+{%- assign topic_keys = "" | split: "" -%}
+{%- for t in site.data.topics -%}
+  {%- assign topic_slug = t[0] -%}
+  {%- assign topic_posts = site.tags[topic_slug] | size -%}
+  {%- assign topic_key = topic_posts | plus: 1000 | append: "|" | append: topic_slug -%}
+  {%- assign topic_keys = topic_keys | push: topic_key -%}
+{%- endfor -%}
+{%- assign topic_keys = topic_keys | sort | reverse -%}
+<section class="cds--css-grid cds--css-grid--with-row-gap site-browse" id="browse">
+  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-5 cds--lg:col-span-10">
+    <div class="site-rule-head">
+      <h2 class="site-eyebrow">Topics</h2>
+    </div>
+    <ul class="site-topics">
+      {%- for key in topic_keys -%}
+      {%- assign key_parts = key | split: "|" -%}
+      {%- assign slug = key_parts[1] -%}
+      {%- assign count = key_parts[0] | minus: 1000 -%}
+      <li>
+        <a class="cds--tag cds--tag--sm cds--tag--outline cds--tag--operational" href="{{ '/tags/' | append: slug | append: '/' | relative_url }}">
+          <span class="cds--tag__label">{{ site.data.topics[slug].name }} <span class="site-topics__count">{{ count }}<span class="cds--visually-hidden"> posts</span></span></span>
+        </a>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+
+  {%- if site.data.series -%}
+  <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-3 cds--lg:col-span-6">
+    <div class="site-rule-head">
+      <h2 class="site-eyebrow">Series</h2>
+    </div>
+    <ul class="site-stack-05">
+      {%- for s in site.data.series -%}
+      {%- assign series_parts = site.posts | where: "series", s[0] -%}
+      {%- if series_parts.size > 0 -%}
+      {%- assign newest_part = series_parts.first -%}
+      <li class="cds--tile site-series-card">
+        <h3 class="site-series-card__title">
+          <a href="{{ '/series/' | append: s[0] | append: '/' | relative_url }}">{{ s[1].name }}</a>
+        </h3>
+        <p class="site-series-card__meta">
+          {{ series_parts.size }} part{% if series_parts.size != 1 %}s{% endif %}
+          <span aria-hidden="true">&middot;</span>
+          newest: <a class="cds--link cds--link--inline" href="{{ newest_part.url | relative_url }}">{{ newest_part.title }}</a>
+        </p>
+      </li>
+      {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+  {%- endif -%}
+</section>
+
 <section class="cds--css-grid">
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-10">
     <div class="site-rule-head">
