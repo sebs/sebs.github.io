@@ -191,8 +191,15 @@ small text was the single biggest legibility problem this site had.
 | `$focus`, `$highlight`, `$text-error` | system states |
 
 There is no third grey — `$text-helper` and the `$icon-*` pair were folded into
-`$text-secondary`, and `$interactive` into `$link-primary`, so links and data
-share one blue.
+`$text-secondary` (placeholders too, via `--cds-text-placeholder`), and
+`$interactive` into `$link-primary`, so links and data share one colour.
+
+**The accent is Carbon's teal, not its blue.** `_sass/site/_themes.scss` merges
+teal steps into the g100 and White theme maps for every role Carbon gives to
+blue (links, interactive, focus, highlight, brand) and sets the button tokens,
+which Carbon emits outside the theme map. Light-mode links use teal 70 so they
+keep 4.5:1 on `$layer-01`. Semantic colours — info, error, visited links — stay
+Carbon's, and the shader reel's second ink is Carbon's blue tag colour.
 
 **Spacing — six steps** from Carbon's scale: `03` (0.5rem), `05` (1rem),
 `06` (1.5rem), `07` (2rem), `09` (3rem), `10` (4rem). Inline gaps use 03 and 05,

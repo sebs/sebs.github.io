@@ -349,7 +349,8 @@
     uLine: '--cds-border-subtle-01',
     uAccent: '--cds-interactive',
     uHi: '--cds-link-primary',
-    uAlt: '--cds-tag-color-teal'
+    // The accent is teal, so the second ink is Carbon's blue: the reel keeps two hues.
+    uAlt: '--cds-tag-color-blue'
   };
   var colors = {};
   var probe = document.createElement('span');

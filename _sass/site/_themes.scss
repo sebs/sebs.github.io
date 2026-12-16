@@ -6,16 +6,64 @@
 //
 // Both selectors have specificity (0,1,0), so source order decides the winner:
 // light must stay last.
+//
+// The accent is Carbon's teal instead of its default blue: the colour the
+// shader reel draws its contours in, and the one thing that keeps the site
+// from reading as an IBM product page. Only the roles Carbon gives to blue
+// are remapped, each to the teal step that sits where the blue one did;
+// semantic colours (info, error, visited links) stay Carbon's.
+@use "@carbon/styles/scss/colors";
 @use "@carbon/styles/scss/theme";
 @use "@carbon/styles/scss/themes";
+
+$accent-dark: (
+  link-primary: colors.$teal-30,
+  link-primary-hover: colors.$teal-20,
+  link-secondary: colors.$teal-20,
+  interactive: colors.$teal-40,
+  border-interactive: colors.$teal-40,
+  background-brand: colors.$teal-60,
+  highlight: colors.$teal-80,
+);
+
+// Light links take teal 70: teal 60 is 4.9:1 on white but under 4.5:1 on the
+// grey tiles ($layer-01).
+$accent-light: (
+  link-primary: colors.$teal-70,
+  link-primary-hover: colors.$teal-80,
+  link-secondary: colors.$teal-80,
+  interactive: colors.$teal-60,
+  border-interactive: colors.$teal-60,
+  background-brand: colors.$teal-60,
+  highlight: colors.$teal-20,
+  focus: colors.$teal-60,
+);
+
+// Applied as custom properties after Carbon's own theme output rather than by
+// merging into the theme maps: Carbon picks its component tokens (tags,
+// buttons, notifications) by comparing the map it is given against
+// themes.$g100 / themes.$white, so a merged map would silently fall back to
+// the wrong mode's component colours. The button tokens are component tokens,
+// so they are set here too; teal 60 carries white text at 4.9:1 in both modes.
+@mixin accent($roles) {
+  @each $role, $value in $roles {
+    --cds-#{$role}: #{$value};
+  }
+
+  --cds-button-primary: #{colors.$teal-60};
+  --cds-button-primary-hover: #{colors.$teal-60-hover};
+  --cds-button-primary-active: #{colors.$teal-80};
+}
 
 :root,
 [data-theme="dark"] {
   @include theme.theme(themes.$g100);
+  @include accent($accent-dark);
 }
 
 [data-theme="light"] {
   @include theme.theme(themes.$white);
+  @include accent($accent-light);
 }
 
 // Carbon's placeholder grey is 40% text, which falls below 4.5:1 on a field in
