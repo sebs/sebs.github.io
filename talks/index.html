@@ -23,8 +23,12 @@ permalink: /talks/
 <section class="cds--css-grid site-pb-10">
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-12">
     <div class="site-talks">
-      {%- for talk in site.data.talks.featured -%}
+      {%- comment -%} Newest year first; talks.yml's order holds within a year. {%- endcomment -%}
+      {%- assign talk_years = site.data.talks.featured | group_by: "year" | sort: "name" | reverse -%}
+      {%- for year in talk_years -%}
+      {%- for talk in year.items -%}
       {%- include talk.html talk=talk heading="h2" full=true -%}
+      {%- endfor -%}
       {%- endfor -%}
     </div>
   </div>

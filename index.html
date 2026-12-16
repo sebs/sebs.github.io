@@ -306,7 +306,11 @@ nav: home
 
   <div class="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-12">
     <div class="site-talks">
-      {%- for talk in site.data.talks.featured limit: 3 -%}
+      {%- comment -%} The three newest, as on /talks/: newest year first, talks.yml's order within a year. {%- endcomment -%}
+      {%- assign talk_years = site.data.talks.featured | group_by: "year" | sort: "name" | reverse -%}
+      {%- assign newest_talks = "" | split: "" -%}
+      {%- for year in talk_years -%}{%- assign newest_talks = newest_talks | concat: year.items -%}{%- endfor -%}
+      {%- for talk in newest_talks limit: 3 -%}
       {%- include talk.html talk=talk heading="h3" -%}
       {%- endfor -%}
     </div>
