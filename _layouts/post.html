@@ -22,13 +22,15 @@ layout: default
       <h1 class="site-post__title">{{ page.title }}</h1>
 
       {%- if page.tags and page.tags.size > 0 -%}
-      <div class="site-post__tags" aria-label="Topics">
+      <ul class="site-post__tags" aria-label="Topics">
         {%- for tag in page.tags -%}
-        <a class="cds--tag cds--tag--sm cds--tag--outline cds--tag--operational" href="{{ '/tags/' | append: tag | append: '/' | relative_url }}">
-          <span class="cds--tag__label">{{ site.data.topics[tag].name | default: tag }}</span>
-        </a>
+        <li>
+          <a class="cds--tag cds--tag--sm cds--tag--outline cds--tag--operational" href="{{ '/tags/' | append: tag | append: '/' | relative_url }}">
+            <span class="cds--tag__label">{{ site.data.topics[tag].name | default: tag }}</span>
+          </a>
+        </li>
         {%- endfor -%}
-      </div>
+      </ul>
       {%- endif -%}
 
       {% include series.html %}
