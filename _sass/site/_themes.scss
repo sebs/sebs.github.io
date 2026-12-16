@@ -17,3 +17,13 @@
 [data-theme="light"] {
   @include theme.theme(themes.$white);
 }
+
+// Carbon's placeholder grey is 40% text, which falls below 4.5:1 on a field in
+// both modes (2.5:1 light, 3.5:1 dark). Placeholders are text the reader has
+// to read, so they take the site's second grey like every other secondary
+// text. Declared after both modes so it resolves inside each.
+:root,
+[data-theme="dark"],
+[data-theme="light"] {
+  --cds-text-placeholder: var(--cds-text-secondary);
+}
