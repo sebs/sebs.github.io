@@ -4,7 +4,9 @@
 {%- include head.html -%}
 </head>
 <body>
-  {%- include header.html active=page.nav -%}
+  {%- comment -%} Layouts such as series and archive set `nav` in their own front matter. {%- endcomment -%}
+  {%- assign active_nav = page.nav | default: layout.nav -%}
+  {%- include header.html active=active_nav -%}
   <main id="main" class="site-main">
     {{ content }}
   </main>
